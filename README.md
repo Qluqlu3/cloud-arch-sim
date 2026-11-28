@@ -3,13 +3,12 @@
 AWS サービスをボックスとして D&D で配置・接続し、構成図を作って学ぶシミュレーター。
 設計は [docs/DESIGN.md](docs/DESIGN.md)（全体）と [docs/LEARNING.md](docs/LEARNING.md)（学習モード・ビジュアル刷新）を参照。
 
-demolition リポジトリのルート直下に、解体アプリ（`../dml/`）と並べて置いている。
-依存・設定・lint はすべてこのフォルダ内で完結している。
+demolition リポジトリ（`aws-arch-sim/`）から履歴ごと切り出したリポジトリ。
 
 ## 起動
 
 ```bash
-cd aws-arch-sim
+cd cloud-arch-sim
 pnpm install
 pnpm dev        # http://localhost:5173
 ```
@@ -24,8 +23,8 @@ pnpm dev        # http://localhost:5173
 | `pnpm typecheck` | 型チェック |
 | `pnpm check` | biome で lint + format（自動修正） |
 
-git フック（ルートの `lefthook.yml`）が、コミット時に biome、push 時に biome・型チェック・テストを実行する。
-フックは `dml/` で `pnpm install` したときにインストールされる。
+git フック（`lefthook.yml`）が、コミット時に biome、push 時に biome・型チェック・テストを実行する。
+フックは `pnpm install` したときにインストールされる。
 
 ## UI
 

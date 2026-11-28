@@ -1,0 +1,16 @@
+pre-commit:
+  jobs:
+    - name: biome
+      glob: "*.{ts,tsx,js,jsx,json,css}"
+      stage_fixed: true
+      run: pnpm exec biome check --write --error-on-warnings --no-errors-on-unmatched {staged_files}
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: check
+      run: pnpm exec biome check --error-on-warnings .
+    - name: typecheck
+      run: pnpm run typecheck
+    - name: test
+      run: pnpm test

@@ -1,5 +1,5 @@
 {
-  "name": "aws-arch-sim",
+  "name": "cloud-arch-sim",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -14,7 +14,8 @@
     "check": "biome check --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "import-icons": "node scripts/import-icons.mjs"
+    "import-icons": "node scripts/import-icons.mjs",
+    "prepare": "lefthook install"
   },
   "dependencies": {
     "@chakra-ui/react": "3.38.0",
@@ -32,6 +33,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "lefthook": "^2.2.4",
     "typescript": "~5.9.3",
     "vite": "^8.3.8",
     "vitest": "^4.1.12"

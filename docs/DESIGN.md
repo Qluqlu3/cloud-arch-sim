@@ -4,8 +4,7 @@ AWS サービスをボックスとして D&D で配置・接続し、構成図�
 「自由に作る」「学びながら作る」「指示どおりに作る」「障害を直す」の 4 モードを持つ。
 学習モードとビジュアル刷新は [LEARNING.md](LEARNING.md) に分けて書いている。
 
-> demolition リポジトリのルート直下に、解体アプリ（`dml/`）と並べて置いている。アプリとしては完全に独立している。
-> 将来別リポジトリに切り出すときは `aws-arch-sim/` をそのまま移せばよい。
+> もとは demolition リポジトリの `aws-arch-sim/` に置いていたが、2026-11-28 に cloud-arch-sim リポジトリとして履歴ごと切り出した。
 
 ---
 
@@ -13,7 +12,7 @@ AWS サービスをボックスとして D&D で配置・接続し、構成図�
 
 | 項目 | 決定 |
 |---|---|
-| 配置 | `demolition/aws-arch-sim/`（`dml/` と並列。このリポジトリにコミット） |
+| 配置 | 単独のリポジトリ `cloud-arch-sim`（もとは `demolition/aws-arch-sim/`） |
 | 構成 | フロントのみの SPA。バックエンド・DB なし |
 | 判定 | ルール判定 ＋ 疑似メトリクス（定常状態の計算） |
 | ネットワーク | VPC > AZ > Subnet を入れ子の枠で表現 |
@@ -50,24 +49,16 @@ AWS サービスをボックスとして D&D で配置・接続し、構成図�
 - キャンバスに重ねる左上パネルの幅を変えたら、各画面の全体表示（`*_FIT`）の左余白も「パネル幅 + 36px」に合わせる。ズームボタンはパネルに隠れないよう右上に置く
 - 完了数のバーは `src/ui/ProgressBar`。一覧のカードは完了で緑、次に進むべきものはオレンジの枠にする
 
-### リポジトリ内での位置づけ
+### リポジトリの設定
 
-```
-demolition/            # git ルート
-├── .github/           # CI（dml のみ対象）
-├── lefthook.yml       # git フック（dml / aws-arch-sim をフォルダ別ジョブで検査）
-├── dml/               # 解体アプリ（Next.js）
-└── aws-arch-sim/      # このアプリ
-```
-
-- dml と aws-arch-sim は設定・依存を共有しない。互いの tsconfig / biome の対象にも入らない
-- git フックはルートの `lefthook.yml` で、各ジョブを `root:` 指定でそれぞれのフォルダで実行する
-- aws-arch-sim 用の CI は当面作らない
+- git フックは `lefthook.yml`。コミット時に biome、push 時に biome・型チェック・テストを実行する
+- localStorage のキーは切り出し前の `aws-arch-sim:` のまま使う（既存の保存データを読めるようにするため）
+- CI は当面作らない
 
 ## 3. ディレクトリ構成
 
 ```
-aws-arch-sim/
+cloud-arch-sim/
 ├── docs/DESIGN.md
 ├── public/icons/aws/          # 公式アイコン SVG（scripts/import-icons で配置）
 ├── scripts/import-icons.ts    # アセットパッケージ zip から必要な SVG を抽出
