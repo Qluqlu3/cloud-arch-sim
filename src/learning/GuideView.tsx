@@ -2,6 +2,9 @@ import { Link } from 'react-router';
 import { comparisonsFor } from '../content/comparisons';
 import { GLOSSARY } from '../content/glossary';
 import { GUIDES } from '../content/guides';
+import { placementDiagram, sgDiagram } from './autoDiagrams';
+import { ConnectionFlow } from './ConnectionFlow';
+import { Diagram } from './Diagram';
 import styles from './GuideView.module.css';
 import { TopicIcon } from './TopicIcon';
 import {
@@ -27,6 +30,7 @@ export function GuideView({ topic, variant }: Props) {
   const { to, from } = connectionsOf(topic);
   const comparisons = comparisonsFor(topic);
   const terms = GLOSSARY.filter((t) => t.topics?.includes(topic));
+  const placementFig = placementDiagram(topic);
   return (
     <article
       className={`${styles.guide} ${full ? styles.full : ''}`}
@@ -46,6 +50,9 @@ export function GuideView({ topic, variant }: Props) {
             <span className={styles.analogyLabel}>たとえるなら</span>
             {guide.analogy}
           </p>
+          {!full && placementFig && (
+            <Diagram diagram={placementFig} label={`${topicTitle(topic)} の置き場所`} />
+          )}
           <Section title='できること' items={guide.whatItDoes} />
           {full && <Section title='こんなときに使う' items={guide.whenToUse} />}
           <Section title='よくある勘違い・落とし穴' items={guide.pitfalls} tone='warn' />
@@ -73,14 +80,32 @@ export function GuideView({ topic, variant }: Props) {
         <p className={styles.text}>詳しい解説は準備中です。</p>
       )}
 
-      {full && placement && (
+      {full && (placement || placementFig) && (
         <section>
-          <h4 className={styles.sectionTitle}>キャンバスでの置き場所</h4>
-          <p className={styles.text}>{placement}</p>
+          <h4 className={styles.sectionTitle}>
+            {topic === 'vpc' || topic === 'az' || topic === 'subnet'
+              ? '構成の中での位置'
+              : 'キャンバスでの置き場所'}
+          </h4>
+          {placementFig ? (
+            <Diagram diagram={placementFig} label={`${topicTitle(topic)} の置き場所`} />
+          ) : (
+            placement && <p className={styles.text}>{placement}</p>
+          )}
         </section>
       )}
-      {full && to.length > 0 && <TopicChips title='線でつなげる先' topics={to} />}
-      {full && from.length > 0 && <TopicChips title='線でつながってくる元' topics={from} />}
+      {full && topic === 'sg' && (
+        <section>
+          <h4 className={styles.sectionTitle}>図で見る</h4>
+          <Diagram diagram={sgDiagram()} label='セキュリティグループの連鎖' />
+        </section>
+      )}
+      {full && (to.length > 0 || from.length > 0) && (
+        <section>
+          <h4 className={styles.sectionTitle}>線でつなげる相手</h4>
+          <ConnectionFlow topic={topic} from={from} to={to} />
+        </section>
+      )}
 
       {comparisons.length > 0 && (
         <section>
@@ -125,22 +150,6 @@ export function GuideView({ topic, variant }: Props) {
         </section>
       )}
     </article>
-  );
-}
-
-function TopicChips({ title, topics }: { title: string; topics: GuideTopic[] }) {
-  return (
-    <section>
-      <h4 className={styles.sectionTitle}>{title}</h4>
-      <div className={styles.chips}>
-        {topics.map((t) => (
-          <Link key={t} to={`/guide/${t}`} className={styles.chip}>
-            <TopicIcon topic={t} size={18} />
-            {topicTitle(t)}
-          </Link>
-        ))}
-      </div>
-    </section>
   );
 }
 
