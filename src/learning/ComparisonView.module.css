@@ -107,3 +107,28 @@
 .chip:hover {
   border-color: var(--accent);
 }
+
+/* 列ごとの図を横に並べる（幅が足りなければ折り返す） */
+.diagrams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.diagramCell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.diagramCell > figure {
+  flex: 1;
+  justify-content: space-between;
+}
+
+.diagramTitle {
+  color: var(--accent-strong);
+  font-size: 14px;
+  font-weight: 700;
+}

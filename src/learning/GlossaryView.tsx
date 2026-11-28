@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router';
+import { TERM_DIAGRAMS } from '../content/diagrams';
 import { GLOSSARY, GLOSSARY_CATEGORIES } from '../content/glossary';
+import { Diagram } from './Diagram';
 import styles from './GlossaryView.module.css';
 import { TopicIcon } from './TopicIcon';
 import { topicTitle } from './topics';
@@ -12,6 +14,16 @@ export function matchTerms(query: string): GlossaryTerm[] {
   if (!q) return GLOSSARY;
   return GLOSSARY.filter((t) =>
     [t.term, t.aka ?? '', t.description].some((s) => s.toLowerCase().includes(q)),
+  );
+}
+
+function TermDiagram({ id, label }: { id: string; label: string }) {
+  const diagram = TERM_DIAGRAMS[id];
+  if (!diagram) return null;
+  return (
+    <div className={styles.diagram}>
+      <Diagram diagram={diagram} label={label} />
+    </div>
   );
 }
 
@@ -54,6 +66,7 @@ export function GlossaryView({ query, focusId }: { query: string; focusId?: stri
                   </dt>
                   <dd className={styles.description}>
                     {t.description}
+                    <TermDiagram id={t.id} label={t.term} />
                     {t.topics && t.topics.length > 0 && (
                       <span className={styles.topics}>
                         {t.topics.map((topic) => (

@@ -112,3 +112,51 @@ export type GlossaryTerm = {
   /** 関係するトピック（図鑑へのリンク） */
   topics?: GuideTopic[];
 };
+
+/**
+ * 図鑑・比較・用語集に添える小さな図。マス目（列・行）に部品を置き、矢印でつなぐ。
+ * 部品の位置はマス目の中心。枠（groups）は列・行の範囲を囲む。
+ */
+export type Diagram = {
+  nodes: DiagramNode[];
+  edges?: DiagramEdge[];
+  groups?: DiagramGroup[];
+  /** 図の下に出す一言 */
+  caption?: string;
+};
+
+/** public / private は札をサブネットの色で塗る */
+export type DiagramTone = 'normal' | 'accent' | 'bad' | 'muted' | 'public' | 'private';
+
+export type DiagramNode = {
+  id: string;
+  /** アイコンにするトピック。省略すると label を書いた札になる */
+  topic?: GuideTopic;
+  /** アイコンの下（札のときは札の中）に出す文字。\n で改行 */
+  label: string;
+  col: number;
+  row: number;
+  tone?: DiagramTone;
+};
+
+export type DiagramEdge = {
+  from: string;
+  to: string;
+  label?: string;
+  /** bad: 届かない・やってはいけない通信（赤い点線に ✕）/ muted: 補助的な線 */
+  tone?: 'normal' | 'accent' | 'bad' | 'muted';
+  /** 両向きの矢印 */
+  both?: boolean;
+  /** 曲げる量（マスの幅に対する割合。正で進行方向の左へ膨らむ） */
+  bend?: number;
+};
+
+export type DiagramGroup = {
+  label: string;
+  kind: 'aws' | 'vpc' | 'az' | 'public' | 'private' | 'plain' | 'bad';
+  /** 囲む範囲 [始まり, 終わり]（両端を含む） */
+  cols: [number, number];
+  rows: [number, number];
+  /** 強調する（その枠自体が説明の主役のとき） */
+  accent?: boolean;
+};

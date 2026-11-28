@@ -1,12 +1,15 @@
 import { Link } from 'react-router';
+import { COMPARISON_DIAGRAMS } from '../content/diagrams';
 import styles from './ComparisonView.module.css';
+import { Diagram } from './Diagram';
 import { TopicIcon } from './TopicIcon';
 import { topicTitle } from './topics';
 import type { Comparison } from './types';
 
 /** 図鑑の「比べて覚える」1 件ぶん（表と選び方） */
 export function ComparisonView({ comparison }: { comparison: Comparison }) {
-  const { title, summary, topics, columns, rows, choose } = comparison;
+  const { id, title, summary, topics, columns, rows, choose } = comparison;
+  const diagrams = COMPARISON_DIAGRAMS[id];
   return (
     <article className={styles.comparison}>
       <header>
@@ -14,6 +17,23 @@ export function ComparisonView({ comparison }: { comparison: Comparison }) {
         <h3 className={styles.title}>{title}</h3>
         <p className={styles.summary}>{summary}</p>
       </header>
+
+      {diagrams && (
+        <section>
+          <h4 className={styles.sectionTitle}>図で比べる</h4>
+          <div className={styles.diagrams}>
+            {columns.map((c, i) => {
+              const d = diagrams[i];
+              return d ? (
+                <div key={c} className={styles.diagramCell}>
+                  <div className={styles.diagramTitle}>{c}</div>
+                  <Diagram diagram={d} label={c} />
+                </div>
+              ) : null;
+            })}
+          </div>
+        </section>
+      )}
 
       <div className={styles.tableWrap}>
         <table className={styles.table}>

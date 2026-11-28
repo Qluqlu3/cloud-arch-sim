@@ -1,0 +1,245 @@
+.figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.caption {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ---- 枠 ---- */
+
+.groupBox {
+  fill: rgb(255 255 255 / 3%);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.groupLabel {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.group-aws .groupBox {
+  stroke: #8a96a8;
+  stroke-dasharray: 5 4;
+  fill: rgb(138 150 168 / 5%);
+}
+
+.group-vpc .groupBox {
+  stroke: #a77bff;
+  fill: rgb(140 79 255 / 6%);
+}
+
+.group-vpc .groupLabel {
+  fill: #c3a6ff;
+}
+
+.group-az .groupBox {
+  stroke: #4ea3ff;
+  stroke-dasharray: 6 4;
+  fill: none;
+}
+
+.group-az .groupLabel {
+  fill: #8cc4ff;
+}
+
+.group-public .groupBox {
+  stroke: #8fbf2a;
+  fill: rgb(122 161 22 / 12%);
+}
+
+.group-public .groupLabel {
+  fill: #b5dc5a;
+}
+
+.group-private .groupBox {
+  stroke: #2bbfc1;
+  fill: rgb(0 164 166 / 12%);
+}
+
+.group-private .groupLabel {
+  fill: #6fdcdd;
+}
+
+.group-bad .groupBox {
+  stroke: var(--danger);
+  stroke-dasharray: 5 4;
+  fill: var(--danger-bg);
+}
+
+.group-bad .groupLabel {
+  fill: var(--danger);
+}
+
+.groupAccent .groupBox {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.groupAccent .groupLabel {
+  fill: var(--accent-strong);
+}
+
+/* ---- 部品 ---- */
+
+.ring {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.plate {
+  fill: #fff;
+}
+
+.azIcon {
+  fill: none;
+  stroke: #4ea3ff;
+  stroke-width: 2;
+  stroke-dasharray: 5 3;
+}
+
+.label {
+  fill: var(--text);
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+.chip {
+  fill: var(--surface-raised);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.chipText {
+  fill: var(--text);
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+.tone-accent .ring,
+.tone-accent .chip {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.tone-accent .label {
+  fill: var(--accent-strong);
+  font-weight: 700;
+}
+
+.tone-bad .ring,
+.tone-bad .chip {
+  stroke: var(--danger);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.tone-bad .label,
+.tone-bad .chipText {
+  fill: var(--danger);
+}
+
+.tone-public .chip {
+  fill: rgb(122 161 22 / 18%);
+  stroke: #8fbf2a;
+}
+
+.tone-private .chip {
+  fill: rgb(0 164 166 / 18%);
+  stroke: #2bbfc1;
+}
+
+.tone-muted {
+  opacity: 45%;
+}
+
+/* ---- 線 ---- */
+
+.edgeLine {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 2;
+}
+
+.edge-accent .edgeLine {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.edge-bad .edgeLine {
+  stroke: var(--danger);
+  stroke-dasharray: 5 4;
+}
+
+.edge-muted .edgeLine {
+  stroke: var(--text-muted);
+  stroke-dasharray: 3 3;
+  stroke-width: 1.5;
+}
+
+.marker-normal path {
+  fill: var(--edge);
+}
+
+.marker-accent path {
+  fill: var(--accent);
+}
+
+.marker-bad path {
+  fill: var(--danger);
+}
+
+.marker-muted path {
+  fill: var(--text-muted);
+}
+
+.cross circle {
+  fill: var(--bg);
+  stroke: var(--danger);
+  stroke-width: 2;
+}
+
+.cross path {
+  stroke: var(--danger);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.edgeLabelBg {
+  fill: var(--surface-raised);
+  opacity: 92%;
+}
+
+.edgeLabel {
+  fill: var(--text);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.edge-accent .edgeLabel {
+  fill: var(--accent-strong);
+}
+
+.edge-bad .edgeLabel {
+  fill: var(--danger);
+}
