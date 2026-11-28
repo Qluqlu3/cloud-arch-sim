@@ -48,6 +48,25 @@ describe('parseDocument', () => {
       { ...valid, edges: [{ id: 'e', source: 'u', target: 'x', port: 1 }] },
     ],
     [
+      'サービスを親にしている',
+      {
+        ...valid,
+        nodes: [...valid.nodes, { ...valid.nodes[2], id: 'u2', parentId: 'a' }],
+      },
+    ],
+    [
+      '親子関係の循環',
+      {
+        ...valid,
+        nodes: [
+          { id: 'x', kind: 'vpc', name: 'X', config: {}, parentId: 'y', position: { x: 0, y: 0 } },
+          { id: 'y', kind: 'az', name: 'Y', config: {}, parentId: 'x', position: { x: 0, y: 0 } },
+        ],
+        edges: [],
+        securityGroups: [],
+      },
+    ],
+    [
       'SG ルールの形式不正',
       { ...valid, securityGroups: [{ ...valid.securityGroups[0], inbound: [{ id: 'r' }] }] },
     ],

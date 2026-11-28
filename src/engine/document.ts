@@ -1,4 +1,4 @@
-import { type Config, isNodeKind, type NodeKind } from './catalog';
+import { type Config, isContainerKind, isNodeKind, type NodeKind } from './catalog';
 
 /**
  * キャンバスの内容を UI から切り離して表す。保存・読み込み・判定エンジンの入力に使う。
@@ -106,9 +106,22 @@ export function parseDocument(input: unknown): Result<ArchDocument> {
     if (ids.has(n.id)) return { ok: false, error: `ノード ID が重複しています: ${n.id}` };
     ids.add(n.id);
   }
+  const kindById = new Map((nodes as DocNode[]).map((n) => [n.id, n.kind]));
+  const parentById = new Map((nodes as DocNode[]).map((n) => [n.id, n.parentId]));
   for (const n of nodes as DocNode[]) {
-    if (n.parentId !== undefined && !ids.has(n.parentId)) {
+    if (n.parentId === undefined) continue;
+    const parentKind = kindById.get(n.parentId);
+    if (!parentKind) {
       return { ok: false, error: `存在しない親を参照しています: ${n.id} → ${n.parentId}` };
+    }
+    if (!isContainerKind(parentKind)) {
+      return { ok: false, error: `VPC / AZ / サブネット以外を親にしています: ${n.id}` };
+    }
+    // 親をたどって自分に戻るなら循環している（キャンバスの描画が終わらなくなる）
+    const seen = new Set([n.id]);
+    for (let p: string | undefined = n.parentId; p !== undefined; p = parentById.get(p)) {
+      if (seen.has(p)) return { ok: false, error: `親子関係が循環しています: ${n.id}` };
+      seen.add(p);
     }
   }
 

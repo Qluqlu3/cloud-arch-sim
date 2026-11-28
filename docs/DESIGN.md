@@ -424,7 +424,8 @@ type Incident = {
 | `aws-arch-sim:attempt:<id>` | 途中のプレイ状態（中断・再開用） |
 
 localStorage の読み書きは try/catch で包み、使えない環境でも動くようにする。
-JSON の書き出しは `SerializedCanvas`（ノード・エッジ・SG・バージョン番号）とし、読み込み時にスキーマを検証する。
+JSON の書き出しは `ArchDocument`（ノード・エッジ・SG・バージョン番号）とし、読み込み時にスキーマを検証する
+（親が VPC / AZ / サブネットであること、親子関係が循環していないことも確かめる）。
 
 ### 11.1 ドラッグ中の再描画と再計算
 
