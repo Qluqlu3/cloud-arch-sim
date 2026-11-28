@@ -245,3 +245,14 @@
 .scoreBadge {
   background: var(--surface-muted);
 }
+
+.goalRow {
+  display: flex;
+  margin-bottom: 4px;
+}
+
+.sectionLabel {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}

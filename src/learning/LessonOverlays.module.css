@@ -13,7 +13,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  width: min(520px, 100%);
+  width: min(640px, 100%);
   max-height: 100%;
   padding: 24px;
   overflow-y: auto;
@@ -111,4 +111,21 @@
 .more {
   color: var(--info);
   font-size: 13px;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.legendMark {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px rgb(255 153 0 / 80%);
 }

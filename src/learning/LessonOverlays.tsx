@@ -1,7 +1,10 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { PrimaryButton, SecondaryButton } from '../ui/buttons';
+import { ArchPreview } from './ArchPreview';
 import { GuideView } from './GuideView';
 import styles from './LessonOverlays.module.css';
+import { changedNodeIds, finalDoc, initialDoc } from './lessons';
 import { TopicIcon } from './TopicIcon';
 import { topicTitle } from './topics';
 import type { Course, GuideTopic, Lesson } from './types';
@@ -18,6 +21,8 @@ export function LessonIntro({
   onStart: () => void;
 }) {
   const topics = [...new Set(lesson.steps.flatMap((s) => s.introduces ?? []))];
+  const done = finalDoc(lesson);
+  const added = useMemo(() => changedNodeIds(initialDoc(lesson), done), [lesson, done]);
   return (
     <div className={styles.backdrop}>
       <div className={styles.intro} role='dialog' aria-label={lesson.title}>
@@ -27,6 +32,19 @@ export function LessonIntro({
           {LEVEL_LABEL[lesson.level]}・{lesson.steps.length} ステップ
         </div>
         <p className={styles.summary}>{lesson.summary}</p>
+        <h3 className={styles.heading}>完成図</h3>
+        <ArchPreview
+          doc={done}
+          highlightIds={added}
+          height={300}
+          label={`${lesson.title} の完成図`}
+        />
+        {added.size > 0 && added.size < done.nodes.length && (
+          <p className={styles.legend}>
+            <span className={styles.legendMark} aria-hidden />
+            光っているのが、このレッスンで追加・変更するもの
+          </p>
+        )}
         <h3 className={styles.heading}>このレッスンで分かること</h3>
         <ul className={styles.goals}>
           {lesson.goals.map((g) => (

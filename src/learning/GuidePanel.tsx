@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import {
   ChipButton,
@@ -7,8 +7,18 @@ import {
   PrimaryButton,
   SecondaryButton,
 } from '../ui/buttons';
+import { ArchPreview } from './ArchPreview';
 import styles from './GuidePanel.module.css';
-import { describeOp, nextLesson, type StepEvaluation } from './lessons';
+import {
+  changedNodeIds,
+  describeOp,
+  docBeforeStep,
+  finalDoc,
+  initialDoc,
+  nextLesson,
+  type StepEvaluation,
+} from './lessons';
+import { PreviewDialog } from './PreviewDialog';
 import type { LessonProgress } from './progressStore';
 import { RichText } from './RichText';
 import { TopicIcon } from './TopicIcon';
@@ -23,6 +33,33 @@ function uniqueKeys(texts: string[]): { key: string; text: string }[] {
     seen.set(text, n);
     return { key: `${text}#${n}`, text };
   });
+}
+
+/** ステップを終えたときの構成を、このステップで加わる部分を光らせて見せる */
+function GoalButton({ lesson, step, index }: { lesson: Lesson; step: Step; index: number }) {
+  const [open, setOpen] = useState(false);
+  const goal = docBeforeStep(lesson, index + 1);
+  const changed = useMemo(
+    () => changedNodeIds(docBeforeStep(lesson, index), goal),
+    [lesson, index, goal],
+  );
+  return (
+    <>
+      <SecondaryButton onClick={() => setOpen(true)}>ゴールの図を見る</SecondaryButton>
+      <PreviewDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title={`ステップ ${index + 1} のゴール: ${step.title}`}
+        caption={
+          changed.size > 0
+            ? '光っているのが、このステップで追加・変更するもの。位置や名前は図と同じでなくてかまいません。'
+            : 'このステップでは、図に見えない設定（接続のポート・セキュリティグループなど）を整えます。'
+        }
+        doc={goal}
+        highlightIds={changed}
+      />
+    </>
+  );
 }
 
 type StepViewProps = {
@@ -58,6 +95,11 @@ function StepView({
       </div>
       <h2 className={styles.stepTitle}>{step.title}</h2>
       <RichText text={step.instruction} className={styles.instruction} />
+      {lesson.level === 1 && (
+        <div className={styles.goalRow}>
+          <GoalButton lesson={lesson} step={step} index={index} />
+        </div>
+      )}
 
       {step.introduces && step.introduces.length > 0 && (
         <div className={styles.topics}>
@@ -149,7 +191,10 @@ function StepView({
                   <li key={key}>{text}</li>
                 ))}
               </ol>
-              <SecondaryButton onClick={onApplyAnswer}>自動で配置する</SecondaryButton>
+              <div className={styles.helpButtons}>
+                {lesson.level !== 1 && <GoalButton lesson={lesson} step={step} index={index} />}
+                <SecondaryButton onClick={onApplyAnswer}>自動で配置する</SecondaryButton>
+              </div>
             </div>
           )}
         </div>
@@ -234,6 +279,8 @@ function Done({
   onRestart: () => void;
 }) {
   const next = nextLesson(lesson.id);
+  const done = finalDoc(lesson);
+  const added = useMemo(() => changedNodeIds(initialDoc(lesson), done), [lesson, done]);
   return (
     <div className={styles.body}>
       <div className={styles.clearedTitle}>レッスン完了！</div>
@@ -245,6 +292,13 @@ function Done({
           </span>
         )}
       </div>
+      <div className={styles.sectionLabel}>今回作った構成</div>
+      <ArchPreview
+        doc={done}
+        highlightIds={added.size < done.nodes.length ? added : undefined}
+        height={200}
+        label={`${lesson.title} で作った構成`}
+      />
       <RichText text={lesson.wrapUp} className={styles.instruction} />
       <div className={styles.helpButtons}>
         {next && (

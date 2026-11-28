@@ -121,3 +121,16 @@ export function describeOp(op: AnswerOp): string {
       return `${describe(op.from)} から ${describe(op.to)} への接続を削除`;
   }
 }
+
+/** before から after で追加された・設定が変わったノード（図で光らせる対象） */
+export function changedNodeIds(before: ArchDocument, after: ArchDocument): Set<string> {
+  const prev = new Map(before.nodes.map((n) => [n.id, n]));
+  const changed = new Set<string>();
+  for (const n of after.nodes) {
+    const old = prev.get(n.id);
+    if (!old || old.name !== n.name || JSON.stringify(old.config) !== JSON.stringify(n.config)) {
+      changed.add(n.id);
+    }
+  }
+  return changed;
+}

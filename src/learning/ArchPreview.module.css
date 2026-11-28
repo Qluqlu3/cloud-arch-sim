@@ -1,0 +1,27 @@
+.preview {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+/* プレビューでは接続点や操作の手がかりを出さない */
+.preview :global(.react-flow__handle) {
+  visibility: hidden;
+}
+
+.preview :global(.react-flow__pane) {
+  cursor: grab;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
