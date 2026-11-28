@@ -1,27 +1,18 @@
 import { type ArchDocument, parseDocument } from '../engine/document';
+import { readJson, storageKey, writeJson } from './storage';
 
-const PREFIX = 'aws-arch-sim:';
-export const SANDBOX_KEY = `${PREFIX}sandbox`;
+export const SANDBOX_KEY = storageKey('sandbox');
 
 /** localStorage が使えない環境（プライベートモード等）でも落ちないようにする */
 export function loadStored(key: string): ArchDocument | null {
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return null;
-    const result = parseDocument(JSON.parse(raw));
-    return result.ok ? result.value : null;
-  } catch {
-    return null;
-  }
+  const json = readJson(key);
+  if (json === null) return null;
+  const result = parseDocument(json);
+  return result.ok ? result.value : null;
 }
 
 export function saveStored(key: string, doc: ArchDocument): boolean {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(doc));
-    return true;
-  } catch {
-    return false;
-  }
+  return writeJson(key, doc);
 }
 
 export function downloadJson(doc: ArchDocument, filename: string) {

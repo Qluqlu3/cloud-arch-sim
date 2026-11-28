@@ -420,10 +420,14 @@ type Incident = {
 | キー | 内容 |
 |---|---|
 | `aws-arch-sim:sandbox` | サンドボックスの最新キャンバス（自動保存） |
-| `aws-arch-sim:progress` | 問題・インシデントごとのクリア状況、ベストスコア |
-| `aws-arch-sim:attempt:<id>` | 途中のプレイ状態（中断・再開用） |
+| `aws-arch-sim:learning` | レッスンの進み具合と、学習済みのトピック |
+| `aws-arch-sim:progress` | 問題ごとのクリア状況、ベストスコア |
+| `aws-arch-sim:incidents` | インシデントごとのターン記録、ベストスコア |
+| `aws-arch-sim:attempt:<mode>:<id>` | 途中の構成（中断・再開用）。インシデントは `:applied` に最後に適用した構成も持つ |
 
-localStorage の読み書きは try/catch で包み、使えない環境でも動くようにする。
+localStorage の読み書きは `store/storage.ts` に集め、try/catch で包んで使えない環境でも動くようにする。
+進捗ストアは `loadPersisted` で戻し、`persistFields` で指定した項目が変わったときだけ保存する。
+`store/storage.ts` は判定エンジンなどに依存させない（ホーム画面が最初に読み込むため）。
 JSON の書き出しは `ArchDocument`（ノード・エッジ・SG・バージョン番号）とし、読み込み時にスキーマを検証する
 （親が VPC / AZ / サブネットであること、親子関係が循環していないことも確かめる）。
 

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
+import { loadPersisted, persistFields, storageKey } from '../store/storage';
 
-const KEY = 'aws-arch-sim:progress';
+const KEY = storageKey('progress');
 
 export type ChallengeProgress = {
   /** 今の挑戦で開いたヒントの数 */
@@ -30,23 +31,10 @@ type Store = Saved & {
   restart: (id: string) => void;
 };
 
-function load(): Saved {
-  try {
-    const raw = window.localStorage.getItem(KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<Saved>;
-      return { challenges: parsed.challenges ?? {} };
-    }
-  } catch {
-    // 読めない場合は初期状態から
-  }
-  return { challenges: {} };
-}
-
 const current = (s: Saved, id: string) => ({ ...NEW_CHALLENGE, ...s.challenges[id] });
 
 export const useChallengeStore = create<Store>()((set, get) => ({
-  ...load(),
+  ...loadPersisted<Saved>(KEY, { challenges: {} }),
   update: (id, patch) =>
     set({ challenges: { ...get().challenges, [id]: { ...current(get(), id), ...patch } } }),
   recordSubmission: (id, cleared, score) => {
@@ -64,15 +52,9 @@ export const useChallengeStore = create<Store>()((set, get) => ({
   },
 }));
 
-useChallengeStore.subscribe((s) => {
-  try {
-    window.localStorage.setItem(KEY, JSON.stringify({ challenges: s.challenges }));
-  } catch {
-    // 保存できない環境では、その場限りの記録になる
-  }
-});
+persistFields(useChallengeStore, KEY, ['challenges']);
 
-export const challengeAttemptKey = (id: string) => `aws-arch-sim:attempt:challenge:${id}`;
+export const challengeAttemptKey = (id: string) => storageKey(`attempt:challenge:${id}`);
 
 export function useChallengeProgress(id: string): ChallengeProgress {
   return useChallengeStore((s) => s.challenges[id] ?? NEW_CHALLENGE);

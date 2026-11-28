@@ -1,6 +1,7 @@
 import { create } from 'zustand';
+import { loadPersisted, persistFields, storageKey } from '../store/storage';
 
-const KEY = 'aws-arch-sim:incidents';
+const KEY = storageKey('incidents');
 
 /** 「変更を適用」1 回分の記録 */
 export type TurnRecord = {
@@ -43,23 +44,10 @@ type Store = Saved & {
   restart: (id: string) => void;
 };
 
-function load(): Saved {
-  try {
-    const raw = window.localStorage.getItem(KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<Saved>;
-      return { incidents: parsed.incidents ?? {} };
-    }
-  } catch {
-    // 読めない場合は初期状態から
-  }
-  return { incidents: {} };
-}
-
 const current = (s: Saved, id: string) => ({ ...NEW_INCIDENT, ...s.incidents[id] });
 
 export const useIncidentStore = create<Store>()((set, get) => ({
-  ...load(),
+  ...loadPersisted<Saved>(KEY, { incidents: {} }),
   update: (id, patch) =>
     set({ incidents: { ...get().incidents, [id]: { ...current(get(), id), ...patch } } }),
   recordTurn: (id, turn, score) => {
@@ -80,18 +68,12 @@ export const useIncidentStore = create<Store>()((set, get) => ({
   },
 }));
 
-useIncidentStore.subscribe((s) => {
-  try {
-    window.localStorage.setItem(KEY, JSON.stringify({ incidents: s.incidents }));
-  } catch {
-    // 保存できない環境では、その場限りの記録になる
-  }
-});
+persistFields(useIncidentStore, KEY, ['incidents']);
 
 /** 編集中の構成 */
-export const incidentAttemptKey = (id: string) => `aws-arch-sim:attempt:incident:${id}`;
+export const incidentAttemptKey = (id: string) => storageKey(`attempt:incident:${id}`);
 /** 最後に適用した構成（変更の一覧とメトリクスの基準） */
-export const incidentAppliedKey = (id: string) => `aws-arch-sim:attempt:incident:${id}:applied`;
+export const incidentAppliedKey = (id: string) => storageKey(`attempt:incident:${id}:applied`);
 
 export function useIncidentProgress(id: string): IncidentProgress {
   return useIncidentStore((s) => s.incidents[id] ?? NEW_INCIDENT);

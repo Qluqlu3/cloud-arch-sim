@@ -1,7 +1,8 @@
 import { create } from 'zustand';
+import { loadPersisted, persistFields, storageKey } from '../store/storage';
 import type { GuideTopic } from './types';
 
-const KEY = 'aws-arch-sim:learning';
+const KEY = storageKey('learning');
 
 export type LessonPhase = 'intro' | 'steps' | 'quiz' | 'done';
 
@@ -31,21 +32,8 @@ type ProgressStore = Saved & {
   markLearned: (topics: GuideTopic[]) => void;
 };
 
-function load(): Saved {
-  try {
-    const raw = window.localStorage.getItem(KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<Saved>;
-      return { lessons: parsed.lessons ?? {}, learned: parsed.learned ?? [] };
-    }
-  } catch {
-    // 読めない場合は初期状態から
-  }
-  return { lessons: {}, learned: [] };
-}
-
 export const useProgressStore = create<ProgressStore>()((set, get) => ({
-  ...load(),
+  ...loadPersisted<Saved>(KEY, { lessons: {}, learned: [] }),
   update: (lessonId, patch) =>
     set({
       lessons: {
@@ -69,15 +57,9 @@ export const useProgressStore = create<ProgressStore>()((set, get) => ({
   },
 }));
 
-useProgressStore.subscribe((s) => {
-  try {
-    window.localStorage.setItem(KEY, JSON.stringify({ lessons: s.lessons, learned: s.learned }));
-  } catch {
-    // 保存できない環境では、その場限りの進捗になる
-  }
-});
+persistFields(useProgressStore, KEY, ['lessons', 'learned']);
 
-export const attemptKey = (lessonId: string) => `aws-arch-sim:attempt:lesson:${lessonId}`;
+export const attemptKey = (lessonId: string) => storageKey(`attempt:lesson:${lessonId}`);
 
 export function useLessonProgress(lessonId: string): LessonProgress {
   return useProgressStore((s) => s.lessons[lessonId] ?? NEW_PROGRESS);
