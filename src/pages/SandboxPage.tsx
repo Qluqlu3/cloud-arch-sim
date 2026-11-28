@@ -1,6 +1,5 @@
 import { ReactFlowProvider, useReactFlow } from '@xyflow/react';
 import { type ChangeEvent, useMemo, useRef, useState } from 'react';
-import { isContainerKind } from '../engine/catalog';
 import { emptyDocument } from '../engine/document';
 import { buildModel } from '../engine/model';
 import { lint } from '../engine/rules/linter';
@@ -15,6 +14,7 @@ import {
   type SimSettings,
 } from '../panels/SandboxPanel';
 import { toDocument, useCanvasStore } from '../store/canvasStore';
+import { useSelectedService } from '../store/hooks';
 import { newId } from '../store/id';
 import { downloadJson, loadStored, readJsonFile, SANDBOX_KEY } from '../store/persistence';
 import { ToolbarButton } from '../ui/buttons';
@@ -167,16 +167,12 @@ function SandboxLayout() {
     [sim],
   );
 
-  const selectedNode = useCanvasStore((s) => s.nodes.find((n) => n.selected));
-  const selected: SelectedNode | null =
-    selectedNode && !isContainerKind(selectedNode.data.kind)
-      ? {
-          id: selectedNode.id,
-          name: selectedNode.data.name,
-          kind: selectedNode.data.kind,
-          metrics: sim?.nodes[selectedNode.id],
-        }
-      : null;
+  const selectedService = useSelectedService();
+  const selected: SelectedNode | null = useMemo(
+    () =>
+      selectedService ? { ...selectedService, metrics: sim?.nodes[selectedService.id] } : null,
+    [selectedService, sim],
+  );
 
   return (
     <Workspace

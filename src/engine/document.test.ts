@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type ArchDocument, parseDocument } from './document';
+import { type ArchDocument, contentSignature, parseDocument } from './document';
 
 const valid: ArchDocument = {
   version: 1,
@@ -53,5 +53,32 @@ describe('parseDocument', () => {
     ],
   ])('%s は拒否する', (_, input) => {
     expect(parseDocument(input).ok).toBe(false);
+  });
+});
+
+describe('contentSignature', () => {
+  it('位置・大きさ・接続点が違うだけなら同じ', () => {
+    const moved: ArchDocument = {
+      ...valid,
+      nodes: valid.nodes.map((n) => ({ ...n, position: { x: n.position.x + 50, y: 3 }, width: 9 })),
+      edges: valid.edges.map((e) => ({ ...e, sourceHandle: 'r', targetHandle: 'l' })),
+    };
+    expect(contentSignature(moved)).toBe(contentSignature(valid));
+  });
+
+  it('名前・設定・親・接続のポートが違えば変わる', () => {
+    const base = contentSignature(valid);
+    const [vpc, alb, user] = valid.nodes;
+    if (!vpc || !alb || !user) throw new Error('fixture');
+    const variants: ArchDocument[] = [
+      { ...valid, nodes: [vpc, { ...alb, name: 'ALB2' }, user] },
+      {
+        ...valid,
+        nodes: [vpc, { ...alb, config: { ...alb.config, scheme: 'internet-facing' } }, user],
+      },
+      { ...valid, nodes: [vpc, { ...alb, parentId: undefined }, user] },
+      { ...valid, edges: valid.edges.map((e) => ({ ...e, port: 80 })) },
+    ];
+    for (const v of variants) expect(contentSignature(v)).not.toBe(base);
   });
 });

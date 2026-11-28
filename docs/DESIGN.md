@@ -426,6 +426,16 @@ type Incident = {
 localStorage の読み書きは try/catch で包み、使えない環境でも動くようにする。
 JSON の書き出しは `SerializedCanvas`（ノード・エッジ・SG・バージョン番号）とし、読み込み時にスキーマを検証する。
 
+### 11.1 ドラッグ中の再描画と再計算
+
+ドラッグ中は位置が変わるたびに `nodes` が作り直される。キャンバス以外がこれに付き合わないよう、
+位置・大きさ・選択だけの変化は「中身が同じ」とみなして読み飛ばす（`sameContent`。xyflow は選択・移動・リサイズでも `data` の参照を保つので、参照の比較で済む）。
+
+- 判定・コスト・差分の入力（`useThrottledDocument`）は、中身が変わったときだけ作り直す
+- 設定パネル・SG パネル・配置サブネットへの点線は `useNodeContent` で読み、ドラッグ中は描き直さない
+- 選択中のノードは `useSelectedIds` / `useSelectedService` で ID や名前だけを購読する
+- 問題モードの「提出後に構成が変わったか」は、位置を含まない `contentSignature` で比べる
+
 ## 12. 実装フェーズ
 
 学習モードを先に作ることにしたため、実装順は [LEARNING.md 10 章](LEARNING.md#10-実装フェーズ改訂) に改訂した。

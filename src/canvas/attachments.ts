@@ -4,8 +4,8 @@ import type { AppEdge, AppNode } from '../store/canvasStore';
 
 export const ATTACH_PREFIX = 'attach:';
 
-/** vpc 配置のサービス → 配置サブネットの点線を、設定から導出して接続の後ろに足す */
-export function withAttachmentEdges(nodes: AppNode[], edges: AppEdge[]): AppEdge[] {
+/** vpc 配置のサービス → 配置サブネットの点線を、設定から導出する（位置には依らない） */
+export function attachmentEdges(nodes: readonly AppNode[]): AppEdge[] {
   const ids = new Set(nodes.map((n) => n.id));
   const attachments: Edge[] = [];
   for (const n of nodes) {
@@ -29,5 +29,11 @@ export function withAttachmentEdges(nodes: AppNode[], edges: AppEdge[]): AppEdge
       });
     }
   }
-  return [...edges, ...attachments] as AppEdge[];
+  return attachments as AppEdge[];
+}
+
+/** 接続の後ろに、配置サブネットへの点線を足す */
+export function withAttachmentEdges(nodes: readonly AppNode[], edges: AppEdge[]): AppEdge[] {
+  const attachments = attachmentEdges(nodes);
+  return attachments.length ? [...edges, ...attachments] : edges;
 }

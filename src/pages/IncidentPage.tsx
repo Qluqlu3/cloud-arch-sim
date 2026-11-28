@@ -1,7 +1,6 @@
 import { ReactFlowProvider, useReactFlow } from '@xyflow/react';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { isContainerKind } from '../engine/catalog';
 import type { ArchDocument } from '../engine/document';
 import { IncidentPanel, type SelectedNode } from '../incidents/IncidentPanel';
 import { diffDocuments, INCIDENTS, runIncident, scoreIncident } from '../incidents/incidents';
@@ -13,6 +12,7 @@ import {
 } from '../incidents/progressStore';
 import type { Incident } from '../incidents/types';
 import { toDocument, useCanvasStore } from '../store/canvasStore';
+import { useSelectedService } from '../store/hooks';
 import { loadStored, saveStored } from '../store/persistence';
 import { ToolbarButton } from '../ui/buttons';
 import { confirmDialog } from '../ui/confirm';
@@ -73,16 +73,12 @@ function IncidentWorkspace({ incident, index }: { incident: Incident; index: num
     [run],
   );
 
-  const selectedNode = useCanvasStore((s) => s.nodes.find((n) => n.selected));
-  const selected: SelectedNode | null =
-    selectedNode && !isContainerKind(selectedNode.data.kind)
-      ? {
-          id: selectedNode.id,
-          name: selectedNode.data.name,
-          kind: selectedNode.data.kind,
-          metrics: run.sim.nodes[selectedNode.id],
-        }
-      : null;
+  const selectedService = useSelectedService();
+  const selected: SelectedNode | null = useMemo(
+    () =>
+      selectedService ? { ...selectedService, metrics: run.sim.nodes[selectedService.id] } : null,
+    [selectedService, run],
+  );
 
   const apply = () => {
     const current = toDocument(useCanvasStore.getState());

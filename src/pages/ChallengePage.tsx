@@ -18,7 +18,7 @@ import {
 } from '../challenges/progressStore';
 import type { Challenge } from '../challenges/types';
 import { monthlyCost } from '../engine/cost';
-import type { ArchDocument } from '../engine/document';
+import { type ArchDocument, contentSignature } from '../engine/document';
 import { buildModel } from '../engine/model';
 import { vpcTemplate } from '../engine/templates';
 import { toDocument, useCanvasStore } from '../store/canvasStore';
@@ -45,8 +45,6 @@ const CHALLENGE_FIT = {
 
 type Submitted = { evaluation: Evaluation; score: Score; signature: string };
 
-const signatureOf = (doc: ArchDocument) => JSON.stringify(doc);
-
 function ChallengeWorkspace({ challenge, index }: { challenge: Challenge; index: number }) {
   const key = challengeAttemptKey(challenge.id);
   const progress = useChallengeProgress(challenge.id);
@@ -67,7 +65,7 @@ function ChallengeWorkspace({ challenge, index }: { challenge: Challenge; index:
 
   const doc = useThrottledDocument();
   const costUsd = useMemo(() => monthlyCost(doc).total, [doc]);
-  const signature = useMemo(() => signatureOf(doc), [doc]);
+  const signature = useMemo(() => contentSignature(doc), [doc]);
   const [submitted, setSubmitted] = useState<Submitted | null>(null);
   const [resultOpen, setResultOpen] = useState(false);
 
@@ -93,7 +91,7 @@ function ChallengeWorkspace({ challenge, index }: { challenge: Challenge; index:
     const evaluation = evaluate(challenge, buildModel(current));
     const score = scoreOf(challenge, evaluation, progress.hintsUsed);
     recordSubmission(challenge.id, evaluation.cleared, score.total);
-    setSubmitted({ evaluation, score, signature: signatureOf(current) });
+    setSubmitted({ evaluation, score, signature: contentSignature(current) });
     setResultOpen(true);
   };
 

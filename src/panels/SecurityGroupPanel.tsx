@@ -1,6 +1,7 @@
 import { CloseButton, Input } from '@chakra-ui/react';
 import type { SecurityGroup, SgRule } from '../engine/document';
 import { useCanvasStore } from '../store/canvasStore';
+import { useNodeContent } from '../store/hooks';
 import { SecondaryButton } from '../ui/buttons';
 import { SelectInput, TextButton } from '../ui/forms';
 import styles from './Inspector.module.css';
@@ -64,7 +65,7 @@ function RuleRow({ sg, rule, peers }: { sg: SecurityGroup; rule: SgRule; peers: 
 }
 
 function SecurityGroupCard({ sg, peers }: { sg: SecurityGroup; peers: SecurityGroup[] }) {
-  const nodes = useCanvasStore((s) => s.nodes);
+  const nodes = useNodeContent();
   const updateSecurityGroup = useCanvasStore((s) => s.updateSecurityGroup);
   const removeSecurityGroup = useCanvasStore((s) => s.removeSecurityGroup);
   const addSgRule = useCanvasStore((s) => s.addSgRule);
@@ -102,7 +103,7 @@ function SecurityGroupCard({ sg, peers }: { sg: SecurityGroup; peers: SecurityGr
 }
 
 export function SecurityGroupPanel() {
-  const nodes = useCanvasStore((s) => s.nodes);
+  const nodes = useNodeContent();
   const securityGroups = useCanvasStore((s) => s.securityGroups);
   const addSecurityGroup = useCanvasStore((s) => s.addSecurityGroup);
   const vpcs = nodes.filter((n) => n.data.kind === 'vpc');

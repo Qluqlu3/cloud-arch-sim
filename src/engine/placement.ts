@@ -52,18 +52,22 @@ export function depth(id: string, byId: Map<string, TreeNode>): number {
   return d;
 }
 
-export function descendantIds(id: string, nodes: PlacedNode[]): Set<string> {
+export function descendantIds(id: string, nodes: readonly TreeNode[]): Set<string> {
+  const children = new Map<string, string[]>();
+  for (const n of nodes) {
+    if (!n.parentId) continue;
+    const list = children.get(n.parentId);
+    if (list) list.push(n.id);
+    else children.set(n.parentId, [n.id]);
+  }
   const result = new Set<string>();
-  let frontier = [id];
-  while (frontier.length) {
-    const next: string[] = [];
-    for (const n of nodes) {
-      if (n.parentId && frontier.includes(n.parentId) && !result.has(n.id)) {
-        result.add(n.id);
-        next.push(n.id);
-      }
+  const stack = [id];
+  for (let current = stack.pop(); current !== undefined; current = stack.pop()) {
+    for (const child of children.get(current) ?? []) {
+      if (result.has(child)) continue;
+      result.add(child);
+      stack.push(child);
     }
-    frontier = next;
   }
   return result;
 }

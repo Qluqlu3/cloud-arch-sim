@@ -1,7 +1,8 @@
+import { NodeChangeset } from '@xyflow/react';
 import { describe, expect, it } from 'vitest';
 import type { ArchDocument } from '../engine/document';
 import { vpcTemplate } from '../engine/templates';
-import { fromDocument, toDocument, useCanvasStore } from './canvasStore';
+import { fromDocument, sameContent, toDocument, useCanvasStore } from './canvasStore';
 
 let seq = 0;
 const makeId = (p: string) => `${p}-${++seq}`;
@@ -65,5 +66,56 @@ describe('canvasStore', () => {
     expect(after.edges).toHaveLength(0);
     expect(after.securityGroups).toHaveLength(0);
     expect(before).toBe(8);
+  });
+});
+
+describe('sameContent', () => {
+  it('選択・移動・リサイズだけなら中身は同じとみなす', () => {
+    const s = useCanvasStore.getState();
+    s.replaceDocument(doc());
+    const before = useCanvasStore.getState();
+    const [first] = before.nodes;
+    if (!first) throw new Error('fixture');
+    s.onNodesChange(
+      new NodeChangeset([
+        { id: first.id, type: 'select', selected: true },
+        { id: first.id, type: 'position', position: { x: 99, y: 99 }, dragging: true },
+        {
+          id: first.id,
+          type: 'dimensions',
+          dimensions: { width: 999, height: 999 },
+          setAttributes: true,
+        },
+      ]),
+    );
+    const after = useCanvasStore.getState();
+    expect(after.nodes).not.toBe(before.nodes);
+    expect(sameContent(before, after)).toBe(true);
+  });
+
+  it('名前・設定・親・接続が変われば違うとみなす', () => {
+    const s = useCanvasStore.getState();
+    s.replaceDocument(doc());
+    const base = useCanvasStore.getState();
+    const subnet = base.nodes.find((n) => n.data.kind === 'subnet');
+    if (!subnet) throw new Error('fixture');
+
+    s.updateNode(subnet.id, { name: 'renamed' });
+    expect(sameContent(base, useCanvasStore.getState())).toBe(false);
+
+    s.replaceDocument(doc());
+    const before = useCanvasStore.getState();
+    const user = s.addNode('client', { x: -300, y: 100 });
+    expect(sameContent(before, useCanvasStore.getState())).toBe(false);
+
+    const mid = useCanvasStore.getState();
+    const target = mid.nodes.find((n) => n.data.kind === 'subnet');
+    if (!user || !target) throw new Error('fixture');
+    s.addNode('alb', { x: 400, y: 100 });
+    const withAlb = useCanvasStore.getState();
+    const alb = withAlb.nodes.find((n) => n.data.kind === 'alb');
+    if (!alb) throw new Error('fixture');
+    s.connect({ source: user, target: alb.id, sourceHandle: null, targetHandle: null });
+    expect(sameContent(withAlb, useCanvasStore.getState())).toBe(false);
   });
 });

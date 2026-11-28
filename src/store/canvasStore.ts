@@ -166,6 +166,46 @@ function makeEdge(
   };
 }
 
+// ---- 中身の比較 ----
+// ドラッグ中は位置が変わるたびに nodes が作り直される。判定や設定パネルはノードの中身
+// （種類・名前・設定・親）と接続だけを見るので、位置・大きさ・選択だけの変化は参照の比較で読み飛ばす。
+// data は xyflow の変更適用（選択・移動・リサイズ）でも同じ参照のまま引き継がれる。
+
+/** 違いが位置・大きさ・選択だけなら true */
+export function sameNodeContent(a: readonly AppNode[], b: readonly AppNode[]): boolean {
+  if (a === b) return true;
+  if (a.length !== b.length) return false;
+  return a.every((n, i) => {
+    const m = b[i];
+    return m !== undefined && n.id === m.id && n.data === m.data && n.parentId === m.parentId;
+  });
+}
+
+/** 違いが選択だけなら true */
+export function sameEdgeContent(a: readonly AppEdge[], b: readonly AppEdge[]): boolean {
+  if (a === b) return true;
+  if (a.length !== b.length) return false;
+  return a.every((e, i) => {
+    const f = b[i];
+    return (
+      f !== undefined &&
+      e.id === f.id &&
+      e.source === f.source &&
+      e.target === f.target &&
+      e.data?.port === f.data?.port
+    );
+  });
+}
+
+/** 構成の中身（判定・コスト・差分に効く部分）が同じなら true */
+export function sameContent(a: Snapshot, b: Snapshot): boolean {
+  return (
+    a.securityGroups === b.securityGroups &&
+    sameNodeContent(a.nodes, b.nodes) &&
+    sameEdgeContent(a.edges, b.edges)
+  );
+}
+
 // ---- ヘルパー ----
 
 const subnetTypeOf = (kind: NodeKind) => {

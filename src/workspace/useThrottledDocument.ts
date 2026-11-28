@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { ArchDocument } from '../engine/document';
-import { toDocument, useCanvasStore } from '../store/canvasStore';
+import { sameContent, toDocument, useCanvasStore } from '../store/canvasStore';
 
-/** キャンバスの構成を、変更のたびではなく ms ごとに間引いて返す（判定の再計算用） */
+/**
+ * キャンバスの構成を、変更のたびではなく ms ごとに間引いて返す（判定の再計算用）。
+ * 位置・大きさ・選択だけの変化（ドラッグ中など）では更新しないので、返る構成の position や
+ * width / height は古いことがある。判定・コスト・差分のように中身だけを見る用途に使う。
+ */
 export function useThrottledDocument(ms = 250): ArchDocument {
   const [doc, setDoc] = useState(() => toDocument(useCanvasStore.getState()));
 
@@ -19,9 +23,7 @@ export function useThrottledDocument(ms = 250): ArchDocument {
       }
     };
     const unsubscribe = useCanvasStore.subscribe((s, p) => {
-      if (s.nodes === p.nodes && s.edges === p.edges && s.securityGroups === p.securityGroups) {
-        return;
-      }
+      if (sameContent(s, p)) return;
       if (timer) {
         pending = true;
         return;

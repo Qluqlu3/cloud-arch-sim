@@ -21,7 +21,8 @@ import {
   SERVICES,
 } from '../engine/catalog';
 import { type AppEdge, type AppNode, useCanvasStore } from '../store/canvasStore';
-import { ATTACH_PREFIX, withAttachmentEdges } from './attachments';
+import { useNodeContent } from '../store/hooks';
+import { ATTACH_PREFIX, attachmentEdges } from './attachments';
 import styles from './Canvas.module.css';
 import { CONTAINER_DRAG_HANDLE, ContainerNode } from './ContainerNode';
 import { AttachmentEdge, TrafficEdge } from './edges';
@@ -117,8 +118,14 @@ export function Canvas({
     [nodes, highlightIds, problemIds, nodeClasses],
   );
 
-  // vpc 配置のサービス → 配置サブネットの点線を、設定から導出して重ねる
-  const flowEdges = useMemo(() => withAttachmentEdges(nodes, edges), [nodes, edges]);
+  // vpc 配置のサービス → 配置サブネットの点線を、設定から導出して重ねる。
+  // 点線はノードの中身だけで決まるので、ドラッグ中は作り直さない（同じ参照なら描き直されない）
+  const contentNodes = useNodeContent();
+  const attachments = useMemo(() => attachmentEdges(contentNodes), [contentNodes]);
+  const flowEdges = useMemo(
+    () => (attachments.length ? [...edges, ...attachments] : edges),
+    [edges, attachments],
+  );
 
   const onEdgesChange = useCallback(
     (changes: EdgeChangeset<AppEdge>) => {
@@ -170,6 +177,24 @@ export function Canvas({
       });
     },
     [connect, notify, getInternalNode],
+  );
+
+  // ドラッグ中は毎フレーム描き直すので、ハンドラは作り直さない
+  const onNodeDragStart = useCallback(
+    (_e: unknown, _node: AppNode, dragged: AppNode[]) => dragStart(dragged),
+    [dragStart],
+  );
+  const onNodeDragStop = useCallback(
+    (_e: unknown, _node: AppNode, dragged: AppNode[]) => dragStop(dragged),
+    [dragStop],
+  );
+  const onSelectionDragStart = useCallback(
+    (_e: unknown, dragged: AppNode[]) => dragStart(dragged),
+    [dragStart],
+  );
+  const onSelectionDragStop = useCallback(
+    (_e: unknown, dragged: AppNode[]) => dragStop(dragged),
+    [dragStop],
   );
 
   const onDragOver = useCallback((e: DragEvent) => {
@@ -232,10 +257,10 @@ export function Canvas({
         onConnectEnd={onConnectEnd}
         isValidConnection={isValidConnection}
         connectionMode={ConnectionMode.Loose}
-        onNodeDragStart={(_e, _node, dragged) => dragStart(dragged)}
-        onNodeDragStop={(_e, _node, dragged) => dragStop(dragged)}
-        onSelectionDragStart={(_e, dragged) => dragStart(dragged)}
-        onSelectionDragStop={(_e, dragged) => dragStop(dragged)}
+        onNodeDragStart={onNodeDragStart}
+        onNodeDragStop={onNodeDragStop}
+        onSelectionDragStart={onSelectionDragStart}
+        onSelectionDragStop={onSelectionDragStop}
         deleteKeyCode={null}
         elevateNodesOnSelect={false}
         snapToGrid

@@ -9,27 +9,31 @@ import {
   SERVICES,
   type ServiceKind,
 } from '../engine/catalog';
-import { type AppEdge, type AppNode, toPlaced, useCanvasStore } from '../store/canvasStore';
+import { toPlaced, useCanvasStore } from '../store/canvasStore';
+import { useNodeContent, useSelectedIds } from '../store/hooks';
 import { DangerButton } from '../ui/forms';
 import { ConfigFieldInput } from './fields';
 import styles from './Inspector.module.css';
 import { SecurityGroupPanel } from './SecurityGroupPanel';
 
-function NodeInspector({ node }: { node: AppNode }) {
-  const nodes = useCanvasStore((s) => s.nodes);
+// ドラッグ中に設定フォームを描き直さないよう、位置・選択の変化では更新されない useNodeContent を使う
+
+function NodeInspector({ id }: { id: string }) {
+  const nodes = useNodeContent();
   const edges = useCanvasStore((s) => s.edges);
   const updateNode = useCanvasStore((s) => s.updateNode);
   const removeElements = useCanvasStore((s) => s.removeElements);
   const scoped = useMemo(() => nodes.map(toPlaced), [nodes]);
-  const self = scoped.find((n) => n.id === node.id);
+  const node = nodes.find((n) => n.id === id);
+  const self = scoped.find((n) => n.id === id);
+  if (!node || !self) return null;
   const kind = node.data.kind;
   const container = isContainerKind(kind);
   const description = container ? CONTAINERS[kind].description : SERVICES[kind].description;
-  const nameOf = (id: string) => nodes.find((n) => n.id === id)?.data.name ?? '?';
-  const outgoing = edges.filter((e) => e.source === node.id);
-  const incoming = edges.filter((e) => e.target === node.id);
+  const nameOf = (nodeId: string) => nodes.find((n) => n.id === nodeId)?.data.name ?? '?';
+  const outgoing = edges.filter((e) => e.source === id);
+  const incoming = edges.filter((e) => e.target === id);
 
-  if (!self) return null;
   return (
     <div className={styles.section}>
       <div className={styles.title}>
@@ -89,10 +93,12 @@ function NodeInspector({ node }: { node: AppNode }) {
   );
 }
 
-function EdgeInspector({ edge }: { edge: AppEdge }) {
-  const nodes = useCanvasStore((s) => s.nodes);
+function EdgeInspector({ id }: { id: string }) {
+  const edge = useCanvasStore((s) => s.edges.find((e) => e.id === id));
+  const nodes = useNodeContent();
   const updateEdgePort = useCanvasStore((s) => s.updateEdgePort);
   const removeElements = useCanvasStore((s) => s.removeElements);
+  if (!edge) return null;
   const from = nodes.find((n) => n.id === edge.source);
   const to = nodes.find((n) => n.id === edge.target);
   return (
@@ -122,12 +128,9 @@ function EdgeInspector({ edge }: { edge: AppEdge }) {
 }
 
 function SelectionInspector() {
-  const nodes = useCanvasStore((s) => s.nodes);
-  const edges = useCanvasStore((s) => s.edges);
+  const { nodeIds, edgeIds } = useSelectedIds();
   const removeElements = useCanvasStore((s) => s.removeElements);
-  const selectedNodes = nodes.filter((n) => n.selected);
-  const selectedEdges = edges.filter((e) => e.selected);
-  const total = selectedNodes.length + selectedEdges.length;
+  const total = nodeIds.length + edgeIds.length;
 
   if (total === 0) {
     return (
@@ -144,25 +147,14 @@ function SelectionInspector() {
       </div>
     );
   }
-  if (selectedNodes.length === 1 && selectedEdges.length === 0 && selectedNodes[0]) {
-    return <NodeInspector node={selectedNodes[0]} />;
-  }
-  if (selectedEdges.length === 1 && selectedNodes.length === 0 && selectedEdges[0]) {
-    return <EdgeInspector edge={selectedEdges[0]} />;
-  }
+  const [onlyNode] = nodeIds;
+  const [onlyEdge] = edgeIds;
+  if (total === 1 && onlyNode) return <NodeInspector key={onlyNode} id={onlyNode} />;
+  if (total === 1 && onlyEdge) return <EdgeInspector key={onlyEdge} id={onlyEdge} />;
   return (
     <div className={styles.section}>
       <p>{total} 件を選択中</p>
-      <DangerButton
-        onClick={() =>
-          removeElements(
-            selectedNodes.map((n) => n.id),
-            selectedEdges.map((e) => e.id),
-          )
-        }
-      >
-        選択をすべて削除
-      </DangerButton>
+      <DangerButton onClick={() => removeElements(nodeIds, edgeIds)}>選択をすべて削除</DangerButton>
     </div>
   );
 }

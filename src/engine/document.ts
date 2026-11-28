@@ -48,6 +48,18 @@ export function emptyDocument(): ArchDocument {
   return { version: DOCUMENT_VERSION, nodes: [], edges: [], securityGroups: [] };
 }
 
+/**
+ * 構成の中身を表す文字列。位置・大きさ・接続点は含めないので、ノードを動かしただけでは変わらない。
+ * 判定結果が今の構成に対して古くなったかを調べるのに使う。
+ */
+export function contentSignature(doc: ArchDocument): string {
+  return JSON.stringify([
+    doc.nodes.map((n) => [n.id, n.kind, n.name, n.parentId ?? null, n.config]),
+    doc.edges.map((e) => [e.id, e.source, e.target, e.port]),
+    doc.securityGroups,
+  ]);
+}
+
 type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
