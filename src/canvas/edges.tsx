@@ -4,8 +4,9 @@ import {
   type EdgeProps,
   getBezierPath,
   getStraightPath,
+  useInternalNodes,
 } from '@xyflow/react';
-import { type AppEdge, useCanvasStore } from '../store/canvasStore';
+import type { AppEdge, AppNode } from '../store/canvasStore';
 import styles from './edges.module.css';
 
 /** 流れる玉の速さ（px/秒） */
@@ -16,11 +17,9 @@ const DOT_PHASES = [0, 1 / 3, 2 / 3];
 export function TrafficEdge(props: EdgeProps<AppEdge>) {
   const [path, labelX, labelY] = getBezierPath(props);
   // 選択中の接続、または選択中のノードにつながる接続は、流れる点線で向きを見せる
-  const active = useCanvasStore(
-    (s) =>
-      props.selected ||
-      s.nodes.some((n) => n.selected && (n.id === props.source || n.id === props.target)),
-  );
+  // キャンバスのストアでなく React Flow の内部状態から読む（読み取り専用のプレビューでも使うため）
+  const ends = useInternalNodes<AppNode>([props.source, props.target]);
+  const active = props.selected || ends.some((n) => n.selected);
   const tone = props.selected ? styles.selected : active ? styles.active : '';
   const markerId = `edge-arrow-${props.id}`;
   // ベジェ曲線の長さは直線距離より少し長いので、その分を見込んで速さをそろえる

@@ -3,7 +3,6 @@ import {
   type Connection,
   ConnectionMode,
   Controls,
-  type Edge,
   type EdgeChangeset,
   type FitViewOptions,
   MiniMap,
@@ -22,6 +21,7 @@ import {
   SERVICES,
 } from '../engine/catalog';
 import { type AppEdge, type AppNode, useCanvasStore } from '../store/canvasStore';
+import { ATTACH_PREFIX, withAttachmentEdges } from './attachments';
 import styles from './Canvas.module.css';
 import { CONTAINER_DRAG_HANDLE, ContainerNode } from './ContainerNode';
 import { AttachmentEdge, TrafficEdge } from './edges';
@@ -29,11 +29,10 @@ import { ServiceNode } from './ServiceNode';
 
 export const DND_MIME = 'application/x-aws-arch-kind';
 
-const nodeTypes = { service: ServiceNode, container: ContainerNode };
-const edgeTypes = { traffic: TrafficEdge, attachment: AttachmentEdge };
-const ATTACH_PREFIX = 'attach:';
+export const nodeTypes = { service: ServiceNode, container: ContainerNode };
+export const edgeTypes = { traffic: TrafficEdge, attachment: AttachmentEdge };
 /** 入れ子は親 + 1 ずつ重なるので、VPC > AZ > サブネット > サービス（4 段）より上にする */
-const TOP_LEVEL_SERVICE_Z = 10;
+export const TOP_LEVEL_SERVICE_Z = 10;
 
 function isEditableTarget(target: EventTarget | null): boolean {
   return (
@@ -119,32 +118,7 @@ export function Canvas({
   );
 
   // vpc 配置のサービス → 配置サブネットの点線を、設定から導出して重ねる
-  const flowEdges = useMemo(() => {
-    const ids = new Set(nodes.map((n) => n.id));
-    const attachments: Edge[] = [];
-    for (const n of nodes) {
-      const kind = n.data.kind;
-      if (isContainerKind(kind) || SERVICES[kind].placement !== 'vpc') continue;
-      const subnetIds = n.data.config.subnetIds;
-      if (!Array.isArray(subnetIds)) continue;
-      for (const subnetId of subnetIds) {
-        if (!ids.has(subnetId)) continue;
-        attachments.push({
-          id: `${ATTACH_PREFIX}${n.id}:${subnetId}`,
-          source: n.id,
-          sourceHandle: 'b',
-          target: subnetId,
-          targetHandle: 'attach',
-          type: 'attachment',
-          selectable: false,
-          focusable: false,
-          deletable: false,
-          markerEnd: undefined,
-        });
-      }
-    }
-    return [...edges, ...attachments] as AppEdge[];
-  }, [nodes, edges]);
+  const flowEdges = useMemo(() => withAttachmentEdges(nodes, edges), [nodes, edges]);
 
   const onEdgesChange = useCallback(
     (changes: EdgeChangeset<AppEdge>) => {

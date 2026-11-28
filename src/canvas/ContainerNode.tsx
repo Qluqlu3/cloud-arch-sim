@@ -1,4 +1,4 @@
-import { Handle, type NodeProps, NodeResizer, Position } from '@xyflow/react';
+import { Handle, type NodeProps, NodeResizer, Position, useNodesData } from '@xyflow/react';
 import { memo } from 'react';
 import { CONTAINERS, type ContainerKind, iconUrl } from '../engine/catalog';
 import { type AppNode, useCanvasStore } from '../store/canvasStore';
@@ -7,7 +7,8 @@ import styles from './ContainerNode.module.css';
 export const CONTAINER_DRAG_HANDLE = 'container-drag-handle';
 
 function RouteLabel({ route }: { route: string }) {
-  const target = useCanvasStore((s) => s.nodes.find((n) => n.id === route)?.data.kind);
+  // キャンバスのストアでなく React Flow の内部状態から読む（読み取り専用のプレビューでも使うため）
+  const target = useNodesData<AppNode>(route)?.data.kind;
   if (target === 'igw') return <span className={styles.route}>→ IGW</span>;
   if (target === 'natgw') return <span className={styles.route}>→ NAT</span>;
   return <span className={`${styles.route} ${styles.routeNone}`}>外部ルートなし</span>;
