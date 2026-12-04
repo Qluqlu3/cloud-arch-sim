@@ -13,7 +13,7 @@ import {
   type SandboxTab,
   type SimSettings,
 } from '../panels/SandboxPanel';
-import { toDocument, useCanvasStore } from '../store/canvasStore';
+import { currentDocument, useCanvasStore } from '../store/canvasStore';
 import { useSelectedService } from '../store/hooks';
 import { newId } from '../store/id';
 import { downloadJson, loadStored, readJsonFile, SANDBOX_KEY } from '../store/persistence';
@@ -42,7 +42,7 @@ function Toolbar() {
 
   const exportJson = () => {
     const date = new Date().toLocaleDateString('sv-SE'); // ローカル日付の YYYY-MM-DD
-    downloadJson(toDocument(useCanvasStore.getState()), `aws-arch-${date}.json`);
+    downloadJson(currentDocument(), `aws-arch-${date}.json`);
   };
 
   const exportImage = async () => {

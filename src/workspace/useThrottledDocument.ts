@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ArchDocument } from '../engine/document';
-import { sameContent, toDocument, useCanvasStore } from '../store/canvasStore';
+import { currentDocument, sameContent, useCanvasStore } from '../store/canvasStore';
 
 /**
  * キャンバスの構成を、変更のたびではなく ms ごとに間引いて返す（判定の再計算用）。
@@ -8,12 +8,12 @@ import { sameContent, toDocument, useCanvasStore } from '../store/canvasStore';
  * width / height は古いことがある。判定・コスト・差分のように中身だけを見る用途に使う。
  */
 export function useThrottledDocument(ms = 250): ArchDocument {
-  const [doc, setDoc] = useState(() => toDocument(useCanvasStore.getState()));
+  const [doc, setDoc] = useState(currentDocument);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let pending = false;
-    const flush = () => setDoc(toDocument(useCanvasStore.getState()));
+    const flush = () => setDoc(currentDocument());
     const tick = () => {
       timer = undefined;
       if (pending) {

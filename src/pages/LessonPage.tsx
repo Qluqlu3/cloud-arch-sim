@@ -9,7 +9,7 @@ import { GuideCard, LessonIntro } from '../learning/LessonOverlays';
 import { docBeforeStep, evaluateStep, findLesson, initialDoc } from '../learning/lessons';
 import { attemptKey, useLessonProgress, useProgressStore } from '../learning/progressStore';
 import type { Course, GuideTopic, Lesson } from '../learning/types';
-import { toDocument, useCanvasStore } from '../store/canvasStore';
+import { currentDocument, useCanvasStore } from '../store/canvasStore';
 import { newId } from '../store/id';
 import { loadStored } from '../store/persistence';
 import { ToolbarButton } from '../ui/buttons';
@@ -83,11 +83,7 @@ function LessonWorkspace({ course, lesson }: { course: Course; lesson: Lesson })
 
   const applyStepAnswer = () => {
     if (!step) return;
-    const { doc: next, errors } = applyAnswer(
-      toDocument(useCanvasStore.getState()),
-      step.answer,
-      newId,
-    );
+    const { doc: next, errors } = applyAnswer(currentDocument(), step.answer, newId);
     loadDocument(next);
     update(lesson.id, { assisted: true });
     notify(

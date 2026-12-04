@@ -612,3 +612,6 @@ export const useCanvasStore = create<CanvasStore>()((set, get) => {
     dismissNotice: () => set({ notice: null }),
   };
 });
+
+/** いまキャンバスにある構成を ArchDocument として取り出す（保存・判定・書き出し用） */
+export const currentDocument = (): ArchDocument => toDocument(useCanvasStore.getState());

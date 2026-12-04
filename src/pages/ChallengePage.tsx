@@ -21,7 +21,7 @@ import { monthlyCost } from '../engine/cost';
 import { type ArchDocument, contentSignature } from '../engine/document';
 import { buildModel } from '../engine/model';
 import { vpcTemplate } from '../engine/templates';
-import { toDocument, useCanvasStore } from '../store/canvasStore';
+import { currentDocument, useCanvasStore } from '../store/canvasStore';
 import { newId } from '../store/id';
 import { loadStored, saveStored } from '../store/persistence';
 import { ToolbarButton } from '../ui/buttons';
@@ -87,7 +87,7 @@ function ChallengeWorkspace({ challenge, index }: { challenge: Challenge; index:
   );
 
   const submit = () => {
-    const current = toDocument(useCanvasStore.getState());
+    const current = currentDocument();
     const evaluation = evaluate(challenge, buildModel(current));
     const score = scoreOf(challenge, evaluation, progress.hintsUsed);
     recordSubmission(challenge.id, evaluation.cleared, score.total);
@@ -109,7 +109,7 @@ function ChallengeWorkspace({ challenge, index }: { challenge: Challenge; index:
       if (!ok) return;
       update(challenge.id, { answerViewed: true });
     }
-    mine.current = toDocument(useCanvasStore.getState());
+    mine.current = currentDocument();
     saveStored(key, mine.current);
     paused.current = true;
     replaceDocument(modelDoc(challenge));

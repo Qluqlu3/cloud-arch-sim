@@ -11,7 +11,7 @@ import {
   useIncidentStore,
 } from '../incidents/progressStore';
 import type { Incident } from '../incidents/types';
-import { toDocument, useCanvasStore } from '../store/canvasStore';
+import { currentDocument, useCanvasStore } from '../store/canvasStore';
 import { useSelectedService } from '../store/hooks';
 import { loadStored, saveStored } from '../store/persistence';
 import { ToolbarButton } from '../ui/buttons';
@@ -81,7 +81,7 @@ function IncidentWorkspace({ incident, index }: { incident: Incident; index: num
   );
 
   const apply = () => {
-    const current = toDocument(useCanvasStore.getState());
+    const current = currentDocument();
     const changes = diffDocuments(applied, current);
     if (!changes.length) return;
     const result = runIncident(incident, current);

@@ -1,7 +1,7 @@
 import { type FitViewOptions, useReactFlow } from '@xyflow/react';
 import { useEffect, useRef } from 'react';
 import type { ArchDocument } from '../engine/document';
-import { toDocument, useCanvasStore } from '../store/canvasStore';
+import { currentDocument, toDocument, useCanvasStore } from '../store/canvasStore';
 import { saveStored } from '../store/persistence';
 
 const AUTOSAVE_DELAY_MS = 500;
@@ -50,7 +50,7 @@ export function useDocumentAutosave(
     return () => {
       // 画面を離れるときは保留中の保存をすぐ行う
       clearTimeout(timer);
-      if (!isPaused()) saveStored(key, toDocument(useCanvasStore.getState()));
+      if (!isPaused()) saveStored(key, currentDocument());
       unsubscribe();
     };
   }, [key, replaceDocument, fitView]);
