@@ -7,6 +7,7 @@ import { Inspector } from '../panels/Inspector';
 import { Palette } from '../panels/Palette';
 import { useCanvasStore } from '../store/canvasStore';
 import { ToolbarButton } from '../ui/buttons';
+import { useNoticeToasts } from './useNoticeToasts';
 import styles from './Workspace.module.css';
 
 /** キャンバス表示範囲の中心（フロー座標） */
@@ -86,6 +87,7 @@ export function Workspace({
 }: WorkspaceProps) {
   const addNode = useCanvasStore((s) => s.addNode);
   const viewportCenter = useViewportCenter();
+  useNoticeToasts();
   return (
     <div className={styles.layout}>
       <header className={styles.header}>
