@@ -5,8 +5,6 @@ import { buildModel } from '../engine/model';
 import { lint } from '../engine/rules/linter';
 import { simulate } from '../engine/simulator/simulate';
 import type { Fault } from '../engine/simulator/types';
-import { vpcTemplate } from '../engine/templates';
-import type { SelectedNode } from '../incidents/IncidentPanel';
 import {
   DEFAULT_SIM,
   SandboxPanel,
@@ -14,28 +12,27 @@ import {
   type SimSettings,
 } from '../panels/SandboxPanel';
 import { currentDocument, useCanvasStore } from '../store/canvasStore';
-import { useSelectedService } from '../store/hooks';
-import { newId } from '../store/id';
 import { downloadJson, loadStored, readJsonFile, SANDBOX_KEY } from '../store/persistence';
 import { ToolbarButton } from '../ui/buttons';
 import { confirmDialog } from '../ui/confirm';
+import { fitBesidePanel } from '../workspace/fit';
 import { useDocumentAutosave } from '../workspace/useDocumentAutosave';
 import { useExportPng } from '../workspace/useExportPng';
+import { useSelectedWithMetrics, useSimNodeClasses } from '../workspace/useSimView';
 import { useThrottledDocument } from '../workspace/useThrottledDocument';
 import {
   CanvasEmptyHint,
   ToolbarSeparator,
   UndoRedoButtons,
-  useViewportCenter,
+  useAddVpcTemplate,
   Workspace,
 } from '../workspace/Workspace';
 
 function Toolbar() {
-  const insertNodes = useCanvasStore((s) => s.insertNodes);
   const loadDocument = useCanvasStore((s) => s.loadDocument);
   const notify = useCanvasStore((s) => s.notify);
   const isEmpty = useCanvasStore((s) => s.nodes.length === 0);
-  const viewportCenter = useViewportCenter();
+  const addVpc = useAddVpcTemplate();
   const { fitView } = useReactFlow();
   const fileInput = useRef<HTMLInputElement>(null);
   const exportPng = useExportPng();
@@ -84,8 +81,7 @@ function Toolbar() {
   };
 
   const addVpcTemplate = () => {
-    const center = viewportCenter();
-    insertNodes(vpcTemplate({ x: center.x - 440, y: center.y - 340 }, newId));
+    addVpc();
     // 置いた雛形が左上のパネルに隠れないよう、全体が見える位置に寄せる
     requestAnimationFrame(() => fitView(SANDBOX_FIT));
   };
@@ -117,11 +113,8 @@ function Toolbar() {
   );
 }
 
-/** 左上パネル（幅 400px）に隠れないよう、全体表示の左側の余白を広げる */
-const SANDBOX_FIT = {
-  padding: { top: '32px', right: '32px', bottom: '32px', left: '436px' },
-  maxZoom: 1,
-} as const;
+/** サンドボックスのパネルは左上・幅 400px */
+const SANDBOX_FIT = fitBesidePanel(400);
 
 function SandboxLayout() {
   useDocumentAutosave(SANDBOX_KEY, () => loadStored(SANDBOX_KEY) ?? emptyDocument(), SANDBOX_FIT);
@@ -157,22 +150,8 @@ function SandboxLayout() {
       new Set(tab === 'check' ? (issues.find((i) => i.id === focusedIssue)?.nodeIds ?? []) : []),
     [tab, issues, focusedIssue],
   );
-  const nodeClasses = useMemo(
-    () =>
-      new Map(
-        Object.values(sim?.nodes ?? {})
-          .filter((m) => m.status !== 'idle')
-          .map((m) => [m.nodeId, `sim-${m.status}`]),
-      ),
-    [sim],
-  );
-
-  const selectedService = useSelectedService();
-  const selected: SelectedNode | null = useMemo(
-    () =>
-      selectedService ? { ...selectedService, metrics: sim?.nodes[selectedService.id] } : null,
-    [selectedService, sim],
-  );
+  const nodeClasses = useSimNodeClasses(sim);
+  const selected = useSelectedWithMetrics(sim);
 
   return (
     <Workspace

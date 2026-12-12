@@ -22,7 +22,3 @@
   background: var(--accent);
   box-shadow: 0 0 0 2px rgb(255 153 0 / 35%);
 }
-
-.notFound {
-  padding: 32px;
-}

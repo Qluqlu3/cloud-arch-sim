@@ -3,9 +3,11 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Canvas } from '../canvas/Canvas';
 import type { NodeKind } from '../engine/catalog';
+import { vpcTemplate } from '../engine/templates';
 import { Inspector } from '../panels/Inspector';
 import { Palette } from '../panels/Palette';
 import { useCanvasStore } from '../store/canvasStore';
+import { newId } from '../store/id';
 import { ToolbarButton } from '../ui/buttons';
 import { useNoticeToasts } from './useNoticeToasts';
 import styles from './Workspace.module.css';
@@ -18,6 +20,16 @@ export function useViewportCenter() {
     return rect
       ? screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
       : { x: 0, y: 0 };
+  };
+}
+
+/** VPC 雛形（2 AZ × Public / Private）を表示範囲の中央に置く */
+export function useAddVpcTemplate() {
+  const insertNodes = useCanvasStore((s) => s.insertNodes);
+  const viewportCenter = useViewportCenter();
+  return () => {
+    const center = viewportCenter();
+    insertNodes(vpcTemplate({ x: center.x - 440, y: center.y - 340 }, newId));
   };
 }
 

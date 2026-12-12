@@ -14,17 +14,15 @@ import { newId } from '../store/id';
 import { loadStored } from '../store/persistence';
 import { ToolbarButton } from '../ui/buttons';
 import { confirmDialog } from '../ui/confirm';
+import { fitBesidePanel } from '../workspace/fit';
 import { useDocumentAutosave } from '../workspace/useDocumentAutosave';
 import { useThrottledDocument } from '../workspace/useThrottledDocument';
 import { ToolbarSeparator, UndoRedoButtons, Workspace } from '../workspace/Workspace';
 import styles from './LessonPage.module.css';
+import { NotFound } from './NotFound';
 
-/** ガイドパネル（左上・幅 380px）に隠れないよう、全体表示の左側の余白を広げる */
-const LESSON_FIT = {
-  padding: { top: '32px', right: '32px', bottom: '32px', left: '416px' },
-  /** ノードが少ないときに拡大しすぎない */
-  maxZoom: 1,
-} as const;
+/** ガイドパネルは左上・幅 380px */
+const LESSON_FIT = fitBesidePanel(380);
 
 function LessonWorkspace({ course, lesson }: { course: Course; lesson: Lesson }) {
   const progress = useLessonProgress(lesson.id);
@@ -222,10 +220,7 @@ export function LessonPage() {
   const found = findLesson(lessonId);
   if (!found) {
     return (
-      <main className={styles.notFound}>
-        <p>レッスンが見つかりません。</p>
-        <Link to='/learn'>コース一覧へ</Link>
-      </main>
+      <NotFound message='レッスンが見つかりません。' backTo='/learn' backLabel='コース一覧へ' />
     );
   }
   return (

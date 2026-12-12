@@ -2,7 +2,7 @@ import { ReactFlowProvider, useReactFlow } from '@xyflow/react';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import type { ArchDocument } from '../engine/document';
-import { IncidentPanel, type SelectedNode } from '../incidents/IncidentPanel';
+import { IncidentPanel } from '../incidents/IncidentPanel';
 import { diffDocuments, INCIDENTS, runIncident, scoreIncident } from '../incidents/incidents';
 import {
   incidentAppliedKey,
@@ -12,20 +12,18 @@ import {
 } from '../incidents/progressStore';
 import type { Incident } from '../incidents/types';
 import { currentDocument, useCanvasStore } from '../store/canvasStore';
-import { useSelectedService } from '../store/hooks';
 import { loadStored, saveStored } from '../store/persistence';
 import { ToolbarButton } from '../ui/buttons';
 import { confirmDialog } from '../ui/confirm';
+import { fitBesidePanel } from '../workspace/fit';
 import { useDocumentAutosave } from '../workspace/useDocumentAutosave';
+import { useSelectedWithMetrics, useSimNodeClasses } from '../workspace/useSimView';
 import { useThrottledDocument } from '../workspace/useThrottledDocument';
 import { ToolbarSeparator, UndoRedoButtons, Workspace } from '../workspace/Workspace';
-import styles from './LessonPage.module.css';
+import { NotFound } from './NotFound';
 
-/** インシデントパネル（左上・幅 400px）に隠れないよう、全体表示の左側の余白を広げる */
-const INCIDENT_FIT = {
-  padding: { top: '32px', right: '32px', bottom: '32px', left: '436px' },
-  maxZoom: 1,
-} as const;
+/** インシデントパネルは左上・幅 400px */
+const INCIDENT_FIT = fitBesidePanel(400);
 
 function IncidentWorkspace({ incident, index }: { incident: Incident; index: number }) {
   const attemptKey = incidentAttemptKey(incident.id);
@@ -63,22 +61,8 @@ function IncidentWorkspace({ incident, index }: { incident: Incident; index: num
       : null;
 
   // 適用済みの構成のメトリクスで、キャンバスのノードに状態の色を付ける
-  const nodeClasses = useMemo(
-    () =>
-      new Map(
-        Object.values(run.sim.nodes)
-          .filter((m) => m.status !== 'idle')
-          .map((m) => [m.nodeId, `sim-${m.status}`]),
-      ),
-    [run],
-  );
-
-  const selectedService = useSelectedService();
-  const selected: SelectedNode | null = useMemo(
-    () =>
-      selectedService ? { ...selectedService, metrics: run.sim.nodes[selectedService.id] } : null,
-    [selectedService, run],
-  );
+  const nodeClasses = useSimNodeClasses(run.sim);
+  const selected = useSelectedWithMetrics(run.sim);
 
   const apply = () => {
     const current = currentDocument();
@@ -180,10 +164,11 @@ export function IncidentPage() {
   const incident = INCIDENTS[index];
   if (!incident) {
     return (
-      <main className={styles.notFound}>
-        <p>インシデントが見つかりません。</p>
-        <Link to='/incidents'>インシデント一覧へ</Link>
-      </main>
+      <NotFound
+        message='インシデントが見つかりません。'
+        backTo='/incidents'
+        backLabel='インシデント一覧へ'
+      />
     );
   }
   return (

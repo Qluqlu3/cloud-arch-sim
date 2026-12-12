@@ -20,28 +20,23 @@ import type { Challenge } from '../challenges/types';
 import { monthlyCost } from '../engine/cost';
 import { type ArchDocument, contentSignature } from '../engine/document';
 import { buildModel } from '../engine/model';
-import { vpcTemplate } from '../engine/templates';
 import { currentDocument, useCanvasStore } from '../store/canvasStore';
-import { newId } from '../store/id';
 import { loadStored, saveStored } from '../store/persistence';
 import { ToolbarButton } from '../ui/buttons';
 import { confirmDialog } from '../ui/confirm';
+import { fitBesidePanel } from '../workspace/fit';
 import { useDocumentAutosave } from '../workspace/useDocumentAutosave';
 import { useThrottledDocument } from '../workspace/useThrottledDocument';
 import {
   ToolbarSeparator,
   UndoRedoButtons,
-  useViewportCenter,
+  useAddVpcTemplate,
   Workspace,
 } from '../workspace/Workspace';
-import styles from './LessonPage.module.css';
+import { NotFound } from './NotFound';
 
-/** 問題パネル（左上・幅 380px）に隠れないよう、全体表示の左側の余白を広げる */
-const CHALLENGE_FIT = {
-  padding: { top: '32px', right: '32px', bottom: '32px', left: '416px' },
-  /** ノードが少ないときに拡大しすぎない */
-  maxZoom: 1,
-} as const;
+/** 問題パネルは左上・幅 380px */
+const CHALLENGE_FIT = fitBesidePanel(380);
 
 type Submitted = { evaluation: Evaluation; score: Score; signature: string };
 
@@ -53,8 +48,7 @@ function ChallengeWorkspace({ challenge, index }: { challenge: Challenge; index:
   const restart = useChallengeStore((s) => s.restart);
   const loadDocument = useCanvasStore((s) => s.loadDocument);
   const replaceDocument = useCanvasStore((s) => s.replaceDocument);
-  const insertNodes = useCanvasStore((s) => s.insertNodes);
-  const viewportCenter = useViewportCenter();
+  const addVpcTemplate = useAddVpcTemplate();
   const { fitView } = useReactFlow();
 
   // 模範解答の表示中は自動保存を止め、自分の構成を退避しておく
@@ -141,10 +135,6 @@ function ChallengeWorkspace({ challenge, index }: { challenge: Challenge; index:
   };
 
   const canAddVpc = !challenge.palette || challenge.palette.includes('vpc');
-  const addVpcTemplate = () => {
-    const center = viewportCenter();
-    insertNodes(vpcTemplate({ x: center.x - 440, y: center.y - 340 }, newId));
-  };
 
   const toolbar = (
     <>
@@ -201,10 +191,7 @@ export function ChallengePage() {
   const challenge = CHALLENGES[index];
   if (!challenge) {
     return (
-      <main className={styles.notFound}>
-        <p>問題が見つかりません。</p>
-        <Link to='/challenges'>問題一覧へ</Link>
-      </main>
+      <NotFound message='問題が見つかりません。' backTo='/challenges' backLabel='問題一覧へ' />
     );
   }
   return (
