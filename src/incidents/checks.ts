@@ -1,4 +1,5 @@
 import type { Rule, RuleResult } from '../engine/rules/predicates';
+import { formatPct } from '../engine/simulator/format';
 import type { CheckContext } from './types';
 
 /** 解決条件の部品（問題データから使うので、問題データを読み込まないファイルに置く） */
@@ -23,8 +24,3 @@ export const latencyBelow =
     sim.latencyMs < ms
       ? { pass: true }
       : { pass: false, message: `応答時間 ${sim.latencyMs}ms（目標 ${ms}ms 未満）` };
-
-export function formatPct(r: number): string {
-  const p = r * 100;
-  return `${p >= 99.95 || p === 0 ? p.toFixed(0) : p.toFixed(1)}%`;
-}

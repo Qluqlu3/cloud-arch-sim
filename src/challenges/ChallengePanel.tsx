@@ -6,6 +6,7 @@ import { TopicIcon } from '../learning/TopicIcon';
 import { topicTitle } from '../learning/topics';
 import { CollapseButton, PrimaryButton, SecondaryButton } from '../ui/buttons';
 import { Meter } from '../ui/Meter';
+import { Stars } from '../ui/Stars';
 import { StatusBadge } from '../ui/StatusBadge';
 import styles from './ChallengePanel.module.css';
 import { type Evaluation, HINT_PENALTY, type RuleOutcome, type Score } from './challenges';
@@ -30,15 +31,6 @@ type ChallengePanelProps = {
   onViewAnswer: () => void;
   onBackToMine: () => void;
 };
-
-export function Stars({ n }: { n: 1 | 2 | 3 }) {
-  return (
-    <span className={styles.stars} role='img' aria-label={`難易度 ${n} / 3`}>
-      {'★'.repeat(n)}
-      <span className={styles.starsOff}>{'★'.repeat(3 - n)}</span>
-    </span>
-  );
-}
 
 function CostMeter({ cost, budget }: { cost: number; budget?: number }) {
   if (budget === undefined) {

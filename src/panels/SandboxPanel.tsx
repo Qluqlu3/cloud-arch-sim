@@ -2,11 +2,11 @@ import { Badge, Slider as ChakraSlider, Field, HStack, Tabs, Tag, Text } from '@
 import { useState } from 'react';
 import type { LintIssue } from '../engine/rules/linter';
 import type { SimResult, TrafficProfile } from '../engine/simulator/types';
-import { NodeView, Overview, type SelectedNode } from '../incidents/IncidentPanel';
 import base from '../learning/GuidePanel.module.css';
 import { CollapseButton, RowButton, SecondaryButton } from '../ui/buttons';
 import { SelectInput } from '../ui/forms';
 import styles from './SandboxPanel.module.css';
+import { NodeView, Overview, type SelectedNode } from './SimMetrics';
 
 export type SandboxTab = 'check' | 'simulate';
 

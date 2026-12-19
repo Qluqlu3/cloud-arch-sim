@@ -15,6 +15,7 @@ import {
   TIMEOUT_MS,
   withDefaults,
 } from './capacity';
+import { formatCount } from './format';
 import type { Fault, LogLine, NodeMetrics, NodeStatus, SimResult, TrafficProfile } from './types';
 
 /**
@@ -50,7 +51,6 @@ type Link = { edge: DocEdge; target: State; pass: number; port: number };
 
 const round = (n: number) => Math.round(n);
 const pct = (r: number) => `${Math.round(r * 100)}%`;
-const fmt = (n: number) => Math.round(n).toLocaleString();
 
 /** ログ用のそれらしい IP アドレス */
 function ipOf(m: ArchModel, n: ModelNode): string {
@@ -400,7 +400,7 @@ export function simulate(m: ArchModel, traffic: TrafficProfile, faults: Fault[] 
     if (s.down || s.load <= 0) return;
     const { logs } = s;
     if (s.ownErr > 0.001) {
-      const detail = `処理能力を超えています（${fmt(s.load)} / ${fmt(s.capacity ?? 0)} req/s）`;
+      const detail = `処理能力を超えています（${formatCount(s.load)} / ${formatCount(s.capacity ?? 0)} req/s）`;
       if (s.kind === 'lambda') {
         logs.push({ level: 'ERROR', text: `Throttles: 同時実行数の上限に達しています。${detail}` });
       } else if (s.kind === 'apigw') {
@@ -450,14 +450,14 @@ export function simulate(m: ArchModel, traffic: TrafficProfile, faults: Fault[] 
       } else if (s.backlog > 0) {
         logs.push({
           level: 'WARN',
-          text: `ApproximateNumberOfMessagesVisible が増え続けています（+${fmt(s.backlog)} 件/秒）`,
+          text: `ApproximateNumberOfMessagesVisible が増え続けています（+${formatCount(s.backlog)} 件/秒）`,
         });
       }
     }
     if (!logs.some((l) => l.level !== 'INFO')) {
       logs.push({
         level: 'INFO',
-        text: `正常（${fmt(s.load)} req/s${s.capacity ? `、利用率 ${pct(s.util)}` : ''}）`,
+        text: `正常（${formatCount(s.load)} req/s${s.capacity ? `、利用率 ${pct(s.util)}` : ''}）`,
       });
     }
   }

@@ -1,11 +1,11 @@
 import { Link } from 'react-router';
-import { Stars } from '../challenges/ChallengePanel';
 import { INCIDENTS } from '../incidents/incidents';
 import { NEW_INCIDENT, useIncidentStore } from '../incidents/progressStore';
 import type { Incident } from '../incidents/types';
 import { ProgressBar } from '../ui/ProgressBar';
+import { Stars } from '../ui/Stars';
 import { StatusBadge } from '../ui/StatusBadge';
-import styles from './LearnPage.module.css';
+import styles from './ListPage.module.css';
 
 function IncidentCard({ incident, number }: { incident: Incident; number: number }) {
   const progress = useIncidentStore((s) => s.incidents[incident.id] ?? NEW_INCIDENT);
@@ -19,15 +19,15 @@ function IncidentCard({ incident, number }: { incident: Incident; number: number
   return (
     <Link
       to={`/incidents/${incident.id}`}
-      className={`${styles.lesson} ${progress.everSolved ? styles.cleared : ''}`}
+      className={`${styles.card} ${progress.everSolved ? styles.cleared : ''}`}
     >
-      <div className={styles.lessonTop}>
+      <div className={styles.cardTop}>
         <span className={styles.number}>インシデント {number}</span>
         <Stars n={incident.difficulty} />
         {status && <StatusBadge tone={status.tone}>{status.label}</StatusBadge>}
       </div>
-      <h3 className={styles.lessonTitle}>{incident.title}</h3>
-      <p className={styles.lessonSummary}>{incident.summary}</p>
+      <h3 className={styles.cardTitle}>{incident.title}</h3>
+      <p className={styles.cardSummary}>{incident.summary}</p>
     </Link>
   );
 }
@@ -51,15 +51,15 @@ export function IncidentsPage() {
           ※ 数値は学習用の目安で、実際の AWS の性能や料金とは一致しません。
         </p>
       </header>
-      <section className={styles.course}>
-        <div className={styles.courseHeader}>
-          <h2 className={styles.courseTitle}>インシデント一覧</h2>
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <h2 className={styles.sectionTitle}>インシデント一覧</h2>
           <ProgressBar done={solved} total={INCIDENTS.length} />
-          <span className={styles.courseProgress}>
+          <span className={styles.sectionProgress}>
             {solved} / {INCIDENTS.length} 解決
           </span>
         </div>
-        <div className={styles.lessons}>
+        <div className={styles.cards}>
           {INCIDENTS.map((incident, i) => (
             <IncidentCard key={incident.id} incident={incident} number={i + 1} />
           ))}

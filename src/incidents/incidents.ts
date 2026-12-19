@@ -8,7 +8,8 @@ import { simulate } from '../engine/simulator/simulate';
 import type { SimResult } from '../engine/simulator/types';
 import type { Incident, IncidentCheck } from './types';
 
-export { formatPct, latencyBelow, structural, successAtLeast } from './checks';
+export { formatCount, formatPct } from '../engine/simulator/format';
+export { latencyBelow, structural, successAtLeast } from './checks';
 export { INCIDENTS };
 
 export function findIncident(id: string): Incident | null {

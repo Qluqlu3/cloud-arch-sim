@@ -1,11 +1,11 @@
 import { Link } from 'react-router';
-import { Stars } from '../challenges/ChallengePanel';
 import { CHALLENGES } from '../challenges/challenges';
 import { NEW_CHALLENGE, useChallengeStore } from '../challenges/progressStore';
 import type { Challenge } from '../challenges/types';
 import { ProgressBar } from '../ui/ProgressBar';
+import { Stars } from '../ui/Stars';
 import { StatusBadge } from '../ui/StatusBadge';
-import styles from './LearnPage.module.css';
+import styles from './ListPage.module.css';
 
 function ChallengeCard({ challenge, number }: { challenge: Challenge; number: number }) {
   const progress = useChallengeStore((s) => s.challenges[challenge.id] ?? NEW_CHALLENGE);
@@ -19,17 +19,17 @@ function ChallengeCard({ challenge, number }: { challenge: Challenge; number: nu
   return (
     <Link
       to={`/challenges/${challenge.id}`}
-      className={`${styles.lesson} ${progress.cleared ? styles.cleared : ''}`}
+      className={`${styles.card} ${progress.cleared ? styles.cleared : ''}`}
     >
-      <div className={styles.lessonTop}>
+      <div className={styles.cardTop}>
         <span className={styles.number}>問題 {number}</span>
         <Stars n={challenge.difficulty} />
         {status && <StatusBadge tone={status.tone}>{status.label}</StatusBadge>}
       </div>
-      <h3 className={styles.lessonTitle}>{challenge.title}</h3>
-      <p className={styles.lessonSummary}>{challenge.summary}</p>
+      <h3 className={styles.cardTitle}>{challenge.title}</h3>
+      <p className={styles.cardSummary}>{challenge.summary}</p>
       {challenge.budgetUsd !== undefined && (
-        <p className={styles.lessonSummary}>予算: 月 ${challenge.budgetUsd}</p>
+        <p className={styles.cardSummary}>予算: 月 ${challenge.budgetUsd}</p>
       )}
     </Link>
   );
@@ -52,15 +52,15 @@ export function ChallengesPage() {
           学習モードで学んだことを試す場として使ってください。
         </p>
       </header>
-      <section className={styles.course}>
-        <div className={styles.courseHeader}>
-          <h2 className={styles.courseTitle}>問題一覧</h2>
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <h2 className={styles.sectionTitle}>問題一覧</h2>
           <ProgressBar done={cleared} total={CHALLENGES.length} />
-          <span className={styles.courseProgress}>
+          <span className={styles.sectionProgress}>
             {cleared} / {CHALLENGES.length} クリア
           </span>
         </div>
-        <div className={styles.lessons}>
+        <div className={styles.cards}>
           {CHALLENGES.map((c, i) => (
             <ChallengeCard key={c.id} challenge={c} number={i + 1} />
           ))}

@@ -1,3 +1,5 @@
+/* 一覧ページ（学習・問題・インシデント）で共通 */
+
 .page {
   max-width: 1440px;
   margin: 0 auto;
@@ -25,18 +27,18 @@
   color: var(--info);
 }
 
-.course {
+.section {
   margin-top: 32px;
 }
 
-.courseHeader {
+.sectionHeader {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
 }
 
-.courseTitle {
+.sectionTitle {
   margin: 0;
   font-size: 20px;
 }
@@ -65,7 +67,7 @@
   font-weight: 700;
 }
 
-.courseProgress {
+.sectionProgress {
   color: var(--text-muted);
   font-size: 14px;
 }
@@ -77,13 +79,13 @@
   line-height: 1.7;
 }
 
-.lessons {
+.cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 16px;
 }
 
-.lesson {
+.card {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -98,22 +100,22 @@
     transform 0.15s;
 }
 
-.lesson.cleared {
+.card.cleared {
   border-color: var(--ok-border);
   background: linear-gradient(180deg, var(--ok-bg), transparent 60%), var(--surface);
 }
 
-.lesson.next {
+.card.next {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
 }
 
-.lesson:hover {
+.card:hover {
   border-color: var(--accent);
   transform: translateY(-2px);
 }
 
-.lessonTop {
+.cardTop {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -132,12 +134,12 @@
   font-size: 12px;
 }
 
-.lessonTitle {
+.cardTitle {
   margin: 0;
   font-size: 16px;
 }
 
-.lessonSummary {
+.cardSummary {
   margin: 0;
   color: var(--text-muted);
   font-size: 14px;

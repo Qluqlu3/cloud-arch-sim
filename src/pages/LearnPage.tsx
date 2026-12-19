@@ -5,7 +5,7 @@ import type { Lesson } from '../learning/types';
 import { PrimaryButton } from '../ui/buttons';
 import { ProgressBar } from '../ui/ProgressBar';
 import { StatusBadge } from '../ui/StatusBadge';
-import styles from './LearnPage.module.css';
+import styles from './ListPage.module.css';
 
 const LEVEL = { 1: '入門', 2: '中級', 3: '応用' };
 
@@ -37,9 +37,9 @@ function LessonCard({
   return (
     <Link
       to={`/learn/${lesson.id}`}
-      className={`${styles.lesson} ${progress.completed ? styles.cleared : ''} ${isNext ? styles.next : ''}`}
+      className={`${styles.card} ${progress.completed ? styles.cleared : ''} ${isNext ? styles.next : ''}`}
     >
-      <div className={styles.lessonTop}>
+      <div className={styles.cardTop}>
         <span className={styles.number}>{number}</span>
         <span className={styles.level}>{LEVEL[lesson.level]}</span>
         {status ? (
@@ -48,8 +48,8 @@ function LessonCard({
           isNext && <StatusBadge tone='self'>次はここ</StatusBadge>
         )}
       </div>
-      <h3 className={styles.lessonTitle}>{lesson.title}</h3>
-      <p className={styles.lessonSummary}>{lesson.summary}</p>
+      <h3 className={styles.cardTitle}>{lesson.title}</h3>
+      <p className={styles.cardSummary}>{lesson.summary}</p>
     </Link>
   );
 }
@@ -91,18 +91,18 @@ export function LearnPage() {
       {COURSES.map((course, ci) => {
         const done = course.lessons.filter((l) => lessons[l.id]?.completed).length;
         return (
-          <section key={course.id} className={styles.course}>
-            <div className={styles.courseHeader}>
-              <h2 className={styles.courseTitle}>
+          <section key={course.id} className={styles.section}>
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle}>
                 コース {ci}. {course.title}
               </h2>
               <ProgressBar done={done} total={course.lessons.length} />
-              <span className={styles.courseProgress}>
+              <span className={styles.sectionProgress}>
                 {done} / {course.lessons.length} 完了
               </span>
             </div>
             <p className={styles.courseDescription}>{course.description}</p>
-            <div className={styles.lessons}>
+            <div className={styles.cards}>
               {course.lessons.map((lesson, li) => (
                 <LessonCard
                   key={lesson.id}
@@ -117,8 +117,8 @@ export function LearnPage() {
       })}
 
       {UPCOMING_COURSES.length > 0 && (
-        <section className={styles.course}>
-          <h2 className={styles.courseTitle}>準備中のコース</h2>
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>準備中のコース</h2>
           <div className={styles.upcoming}>
             {UPCOMING_COURSES.map((c, i) => (
               <div key={c.title} className={styles.upcomingItem}>

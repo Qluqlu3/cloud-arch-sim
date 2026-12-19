@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { SimResult } from '../engine/simulator/types';
-import type { SelectedNode } from '../incidents/IncidentPanel';
+import type { SelectedNode } from '../panels/SimMetrics';
 import { useSelectedService } from '../store/hooks';
 
 /** シミュレーション結果の状態（ok / warn / crit / down）を、ノードに付ける class にする */

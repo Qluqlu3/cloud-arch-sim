@@ -1,0 +1,121 @@
+.overview {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface-muted);
+}
+
+.stat span {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.stat strong {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 17px;
+}
+
+.bad {
+  color: var(--danger);
+}
+
+.better,
+.worse {
+  font-size: 12px;
+}
+
+.better {
+  color: var(--ok-strong);
+}
+
+.worse {
+  color: var(--danger);
+}
+
+.placeholder {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.node {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.nodeHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.kind {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.metrics dt {
+  color: var(--text-muted);
+}
+
+.metrics dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.logs {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 160px;
+  margin: 0;
+  padding: 8px;
+  overflow-y: auto;
+  border-radius: 6px;
+  background: #0a0e14;
+  color: #d7dde5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  list-style: none;
+}
+
+.logs span {
+  font-weight: 700;
+}
+
+.logError span {
+  color: #ff7b6b;
+}
+
+.logWarn span {
+  color: #ffc34d;
+}
+
+.logInfo span {
+  color: #7fc7ff;
+}
