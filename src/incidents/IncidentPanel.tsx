@@ -205,7 +205,11 @@ function WorkingView(props: IncidentPanelProps) {
 
       <div>
         <div className={extra.listTitle}>調査</div>
-        <NodeView selected={props.selected} />
+        <NodeView
+          selected={props.selected}
+          placeholder='キャンバスのノードを選ぶと、そのノードのメトリクスとログが見られます（調査はターンを消費しません）。'
+          unmeasured='まだ適用していないノードです。「変更を適用」すると計測されます。'
+        />
       </div>
 
       <div>

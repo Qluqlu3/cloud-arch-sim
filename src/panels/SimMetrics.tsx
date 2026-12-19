@@ -72,13 +72,21 @@ export function Overview({ sim, previous }: { sim: SimResult; previous?: SimSumm
   );
 }
 
-export function NodeView({ selected }: { selected: SelectedNode | null }) {
+/**
+ * 選択中のノードのメトリクスとログ。
+ * placeholder: ノードを選んでいないとき、unmeasured: 選んだノードのメトリクスが無いときに出す文言（モードで違う）
+ */
+export function NodeView({
+  selected,
+  placeholder,
+  unmeasured,
+}: {
+  selected: SelectedNode | null;
+  placeholder: string;
+  unmeasured: string;
+}) {
   if (!selected) {
-    return (
-      <p className={styles.placeholder}>
-        キャンバスのノードを選ぶと、そのノードのメトリクスとログが見られます（調査はターンを消費しません）。
-      </p>
-    );
+    return <p className={styles.placeholder}>{placeholder}</p>;
   }
   const m = selected.metrics;
   return (
@@ -89,9 +97,7 @@ export function NodeView({ selected }: { selected: SelectedNode | null }) {
         {m && <StatusBadge tone={m.status}>{STATUS_LABEL[m.status]}</StatusBadge>}
       </div>
       {!m ? (
-        <p className={styles.placeholder}>
-          まだ適用していないノードです。「変更を適用」すると計測されます。
-        </p>
+        <p className={styles.placeholder}>{unmeasured}</p>
       ) : (
         <>
           <dl className={styles.metrics}>

@@ -202,7 +202,11 @@ function SimulateTab({ settings, onSettings, azNames, sim, selected }: SandboxPa
       {sim && sim.rps > 0 ? (
         <>
           <Overview sim={sim} />
-          <NodeView selected={selected} />
+          <NodeView
+            selected={selected}
+            placeholder='キャンバスのノードを選ぶと、そのノードのメトリクスとログが見られます。'
+            unmeasured='計算が終わると、このノードのメトリクスが表示されます。'
+          />
         </>
       ) : (
         <p className={styles.empty}>
