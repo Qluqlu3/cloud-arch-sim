@@ -33,6 +33,14 @@ export function useAddVpcTemplate() {
   };
 }
 
+/** 次の描画のあとに「全体を表示」する（構成を置き換えた直後は、新しいノードの大きさがまだ測られていないため） */
+export function useFitViewLater(options: FitViewOptions) {
+  const { fitView } = useReactFlow();
+  return () => {
+    requestAnimationFrame(() => fitView(options));
+  };
+}
+
 export function UndoRedoButtons() {
   const canUndo = useCanvasStore((s) => s.past.length > 0);
   const canRedo = useCanvasStore((s) => s.future.length > 0);
@@ -56,6 +64,14 @@ export function CanvasEmptyHint({ children }: { children: ReactNode }) {
     <div className={styles.emptyHint}>
       <div className={styles.emptyHintBox}>{children}</div>
     </div>
+  );
+}
+
+export function GuideLinkButton() {
+  return (
+    <ToolbarButton asChild>
+      <Link to='/guide'>図鑑</Link>
+    </ToolbarButton>
   );
 }
 

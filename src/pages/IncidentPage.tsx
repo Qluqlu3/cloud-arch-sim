@@ -1,4 +1,4 @@
-import { ReactFlowProvider, useReactFlow } from '@xyflow/react';
+import { ReactFlowProvider } from '@xyflow/react';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import type { ArchDocument } from '../engine/document';
@@ -19,7 +19,13 @@ import { fitBesidePanel } from '../workspace/fit';
 import { useDocumentAutosave } from '../workspace/useDocumentAutosave';
 import { useSelectedWithMetrics, useSimNodeClasses } from '../workspace/useSimView';
 import { useThrottledDocument } from '../workspace/useThrottledDocument';
-import { ToolbarSeparator, UndoRedoButtons, Workspace } from '../workspace/Workspace';
+import {
+  GuideLinkButton,
+  ToolbarSeparator,
+  UndoRedoButtons,
+  useFitViewLater,
+  Workspace,
+} from '../workspace/Workspace';
 import { NotFound } from './NotFound';
 
 /** インシデントパネルは左上・幅 400px */
@@ -33,7 +39,7 @@ function IncidentWorkspace({ incident, index }: { incident: Incident; index: num
   const recordTurn = useIncidentStore((s) => s.recordTurn);
   const restart = useIncidentStore((s) => s.restart);
   const loadDocument = useCanvasStore((s) => s.loadDocument);
-  const { fitView } = useReactFlow();
+  const fitLater = useFitViewLater(INCIDENT_FIT);
 
   useDocumentAutosave(attemptKey, () => loadStored(attemptKey) ?? incident.initial, INCIDENT_FIT);
 
@@ -112,7 +118,7 @@ function IncidentWorkspace({ incident, index }: { incident: Incident; index: num
     saveStored(appliedKey, incident.initial);
     setApplied(incident.initial);
     loadDocument(incident.initial);
-    requestAnimationFrame(() => fitView(INCIDENT_FIT));
+    fitLater();
   };
 
   const toolbar = (
@@ -120,9 +126,7 @@ function IncidentWorkspace({ incident, index }: { incident: Incident; index: num
       <UndoRedoButtons />
       <ToolbarSeparator />
       <ToolbarButton onClick={restartIncident}>最初から</ToolbarButton>
-      <ToolbarButton asChild>
-        <Link to='/guide'>図鑑</Link>
-      </ToolbarButton>
+      <GuideLinkButton />
     </>
   );
 

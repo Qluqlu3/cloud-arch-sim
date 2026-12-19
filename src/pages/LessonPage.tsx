@@ -17,7 +17,12 @@ import { confirmDialog } from '../ui/confirm';
 import { fitBesidePanel } from '../workspace/fit';
 import { useDocumentAutosave } from '../workspace/useDocumentAutosave';
 import { useThrottledDocument } from '../workspace/useThrottledDocument';
-import { ToolbarSeparator, UndoRedoButtons, Workspace } from '../workspace/Workspace';
+import {
+  GuideLinkButton,
+  ToolbarSeparator,
+  UndoRedoButtons,
+  Workspace,
+} from '../workspace/Workspace';
 import styles from './LessonPage.module.css';
 import { NotFound } from './NotFound';
 
@@ -154,9 +159,7 @@ function LessonWorkspace({ course, lesson }: { course: Course; lesson: Lesson })
       >
         最初から
       </ToolbarButton>
-      <ToolbarButton asChild>
-        <Link to='/guide'>図鑑</Link>
-      </ToolbarButton>
+      <GuideLinkButton />
     </>
   );
 

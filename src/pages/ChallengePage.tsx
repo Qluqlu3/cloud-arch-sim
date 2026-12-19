@@ -1,4 +1,4 @@
-import { ReactFlowProvider, useReactFlow } from '@xyflow/react';
+import { ReactFlowProvider } from '@xyflow/react';
 import { useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { ChallengePanel } from '../challenges/ChallengePanel';
@@ -28,9 +28,11 @@ import { fitBesidePanel } from '../workspace/fit';
 import { useDocumentAutosave } from '../workspace/useDocumentAutosave';
 import { useThrottledDocument } from '../workspace/useThrottledDocument';
 import {
+  GuideLinkButton,
   ToolbarSeparator,
   UndoRedoButtons,
   useAddVpcTemplate,
+  useFitViewLater,
   Workspace,
 } from '../workspace/Workspace';
 import { NotFound } from './NotFound';
@@ -49,7 +51,6 @@ function ChallengeWorkspace({ challenge, index }: { challenge: Challenge; index:
   const loadDocument = useCanvasStore((s) => s.loadDocument);
   const replaceDocument = useCanvasStore((s) => s.replaceDocument);
   const addVpcTemplate = useAddVpcTemplate();
-  const { fitView } = useReactFlow();
 
   // 模範解答の表示中は自動保存を止め、自分の構成を退避しておく
   const paused = useRef(false);
@@ -89,7 +90,7 @@ function ChallengeWorkspace({ challenge, index }: { challenge: Challenge; index:
     setResultOpen(true);
   };
 
-  const fitLater = () => requestAnimationFrame(() => fitView(CHALLENGE_FIT));
+  const fitLater = useFitViewLater(CHALLENGE_FIT);
 
   const viewAnswer = async () => {
     if (!progress.cleared && !progress.answerViewed) {
@@ -146,9 +147,7 @@ function ChallengeWorkspace({ challenge, index }: { challenge: Challenge; index:
         </ToolbarButton>
       )}
       <ToolbarButton onClick={restartChallenge}>最初から</ToolbarButton>
-      <ToolbarButton asChild>
-        <Link to='/guide'>図鑑</Link>
-      </ToolbarButton>
+      <GuideLinkButton />
     </>
   );
 

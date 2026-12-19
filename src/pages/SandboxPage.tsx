@@ -1,4 +1,4 @@
-import { ReactFlowProvider, useReactFlow } from '@xyflow/react';
+import { ReactFlowProvider } from '@xyflow/react';
 import { type ChangeEvent, useMemo, useRef, useState } from 'react';
 import { emptyDocument } from '../engine/document';
 import { buildModel } from '../engine/model';
@@ -25,6 +25,7 @@ import {
   ToolbarSeparator,
   UndoRedoButtons,
   useAddVpcTemplate,
+  useFitViewLater,
   Workspace,
 } from '../workspace/Workspace';
 
@@ -33,7 +34,7 @@ function Toolbar() {
   const notify = useCanvasStore((s) => s.notify);
   const isEmpty = useCanvasStore((s) => s.nodes.length === 0);
   const addVpc = useAddVpcTemplate();
-  const { fitView } = useReactFlow();
+  const fitLater = useFitViewLater(SANDBOX_FIT);
   const fileInput = useRef<HTMLInputElement>(null);
   const exportPng = useExportPng();
 
@@ -60,7 +61,7 @@ function Toolbar() {
     if (!file) return;
     try {
       loadDocument(await readJsonFile(file));
-      requestAnimationFrame(() => fitView(SANDBOX_FIT));
+      fitLater();
       notify(`${file.name} を読み込みました（元に戻すで取り消せます）`);
     } catch (err) {
       notify(
@@ -83,7 +84,7 @@ function Toolbar() {
   const addVpcTemplate = () => {
     addVpc();
     // 置いた雛形が左上のパネルに隠れないよう、全体が見える位置に寄せる
-    requestAnimationFrame(() => fitView(SANDBOX_FIT));
+    fitLater();
   };
 
   return (
