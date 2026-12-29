@@ -411,7 +411,7 @@ type Incident = {
 
 ## 10. アイコン
 
-- AWS Architecture Icons（https://aws.amazon.com/architecture/icons/）のアセットパッケージを使う。AWS は構成図での利用を許可している。
+- AWS Architecture Icons（<https://aws.amazon.com/architecture/icons/>）のアセットパッケージを使う。AWS は構成図での利用を許可している。
 - zip はリポジトリに含めず、`pnpm import-icons <zipのパス>` で必要な SVG だけを `public/icons/aws/` に抽出してコミットする。
 - アイコンが無い場合は、カテゴリ色（Compute=オレンジ、Database=青 など）の角丸ボックスにサービス名の略称を出す。
 
