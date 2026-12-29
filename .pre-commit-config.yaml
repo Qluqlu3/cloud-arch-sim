@@ -3,6 +3,14 @@ default_install_hook_types: [pre-commit, pre-push]
 default_stages: [pre-commit]
 
 repos:
+  - repo: https://github.com/crate-ci/typos
+    rev: v1.53.0
+    hooks:
+      # 誤検知で書き換わらないよう、報告だけにする（既定は自動修正）
+      - id: typos
+        args: [--force-exclude]
+        stages: [pre-commit, pre-push]
+
   - repo: local
     hooks:
       - id: oxlint-fix

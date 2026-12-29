@@ -1,0 +1,6 @@
+[files]
+extend-exclude = ["pnpm-lock.yaml", "public/icons/"]
+
+[default.extend-words]
+# Recovery Time Objective（目標復旧時間）
+rto = "rto"

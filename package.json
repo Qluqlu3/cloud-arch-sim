@@ -12,6 +12,7 @@
     "lint": "oxlint --deny-warnings && oxfmt --check",
     "format": "oxfmt",
     "check": "oxlint --fix --deny-warnings && oxfmt",
+    "typos": "prek run typos --all-files",
     "test": "vitest run",
     "test:watch": "vitest",
     "import-icons": "node scripts/import-icons.mjs",

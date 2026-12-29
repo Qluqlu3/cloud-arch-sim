@@ -23,9 +23,11 @@ pnpm dev        # http://localhost:5173
 | `pnpm typecheck` | 型チェック |
 | `pnpm check` | Oxlint で lint、Oxfmt で format（自動修正） |
 | `pnpm lint` | lint と format の検査だけ（書き換えない） |
+| `pnpm typos` | 英単語のスペルミスの検査（typos） |
 
-git フック（`.pre-commit-config.yaml`、実行は prek）が、コミット時に Oxlint・Oxfmt、push 時に Oxlint・Oxfmt・型チェック・テストを実行する。
+git フック（`.pre-commit-config.yaml`、実行は prek）が、コミット時に typos・Oxlint・Oxfmt、push 時にそれらの全体検査と型チェック・テストを実行する。
 コミット時に自動修正が入るとコミットは止まるので、差分を確認して `git add` し直す。
+typos は、初回の実行時に prek が固定したバージョンを取得する。
 フックは `pnpm install` したときにインストールされる。
 
 ## UI

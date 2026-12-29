@@ -33,6 +33,7 @@ AWS サービスをボックスとして D&D で配置・接続し、構成図�
 | ルーティング | React Router（hash ルーティング） |
 | テスト | Vitest（判定エンジン・シミュレーターは純粋 TS なので単体テスト中心） |
 | Lint/Format | Oxlint（型を使うルールは oxlint-tsgolint）/ Oxfmt |
+| スペル検査 | typos |
 | パッケージ管理 | pnpm（独自の `package.json` / `pnpm-lock.yaml` / `pnpm-workspace.yaml` を持つ） |
 
 ### UI の方針（Chakra UI への移行後）
@@ -51,7 +52,7 @@ AWS サービスをボックスとして D&D で配置・接続し、構成図�
 
 ### リポジトリの設定
 
-- git フックは `.pre-commit-config.yaml`（prek で実行）。コミット時に Oxlint・Oxfmt、push 時に Oxlint・Oxfmt・型チェック・テストを実行する
+- git フックは `.pre-commit-config.yaml`（prek で実行）。コミット時に typos・Oxlint・Oxfmt、push 時に typos・Oxlint・Oxfmt・型チェック・テストを実行する
 - localStorage のキーは切り出し前の `aws-arch-sim:` のまま使う（既存の保存データを読めるようにするため）
 - CI は当面作らない
 
