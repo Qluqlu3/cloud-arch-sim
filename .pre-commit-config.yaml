@@ -1,0 +1,45 @@
+# git フックの設定。prek（pre-commit 互換）が読む
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+
+repos:
+  - repo: local
+    hooks:
+      - id: oxlint-fix
+        name: oxlint --fix
+        language: system
+        entry: pnpm exec oxlint --fix --deny-warnings --no-error-on-unmatched-pattern
+        files: \.(ts|tsx|js|jsx|mjs)$
+        require_serial: true
+      - id: oxfmt-write
+        name: oxfmt
+        language: system
+        entry: pnpm exec oxfmt --no-error-on-unmatched-pattern
+        files: \.(ts|tsx|js|jsx|mjs|json|css|html|ya?ml)$
+        require_serial: true
+
+      # push 前は全体を検査する。priority が同じものは並列に動く
+      - id: lint
+        name: oxlint + oxfmt (all)
+        language: system
+        entry: pnpm run lint
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+        priority: 100
+      - id: typecheck
+        name: typecheck
+        language: system
+        entry: pnpm run typecheck
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+        priority: 100
+      - id: test
+        name: test
+        language: system
+        entry: pnpm test
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+        priority: 100

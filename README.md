@@ -24,7 +24,8 @@ pnpm dev        # http://localhost:5173
 | `pnpm check` | Oxlint で lint、Oxfmt で format（自動修正） |
 | `pnpm lint` | lint と format の検査だけ（書き換えない） |
 
-git フック（`lefthook.yml`）が、コミット時に Oxlint・Oxfmt、push 時に Oxlint・Oxfmt・型チェック・テストを実行する。
+git フック（`.pre-commit-config.yaml`、実行は prek）が、コミット時に Oxlint・Oxfmt、push 時に Oxlint・Oxfmt・型チェック・テストを実行する。
+コミット時に自動修正が入るとコミットは止まるので、差分を確認して `git add` し直す。
 フックは `pnpm install` したときにインストールされる。
 
 ## UI

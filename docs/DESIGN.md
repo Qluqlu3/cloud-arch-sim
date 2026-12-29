@@ -51,7 +51,7 @@ AWS サービスをボックスとして D&D で配置・接続し、構成図�
 
 ### リポジトリの設定
 
-- git フックは `lefthook.yml`。コミット時に Oxlint・Oxfmt、push 時に Oxlint・Oxfmt・型チェック・テストを実行する
+- git フックは `.pre-commit-config.yaml`（prek で実行）。コミット時に Oxlint・Oxfmt、push 時に Oxlint・Oxfmt・型チェック・テストを実行する
 - localStorage のキーは切り出し前の `aws-arch-sim:` のまま使う（既存の保存データを読めるようにするため）
 - CI は当面作らない
 
