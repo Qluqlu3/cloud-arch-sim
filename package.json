@@ -13,6 +13,7 @@
     "format": "oxfmt",
     "check": "oxlint --fix --deny-warnings && oxfmt",
     "typos": "prek run typos --all-files",
+    "links": "prek run lychee --all-files --hook-stage manual",
     "test": "vitest run",
     "test:watch": "vitest",
     "import-icons": "node scripts/import-icons.mjs",

@@ -33,7 +33,7 @@ AWS サービスをボックスとして D&D で配置・接続し、構成図�
 | ルーティング | React Router（hash ルーティング） |
 | テスト | Vitest（判定エンジン・シミュレーターは純粋 TS なので単体テスト中心） |
 | Lint/Format | Oxlint（型を使うルールは oxlint-tsgolint）/ Oxfmt |
-| スペル検査 | typos |
+| スペル / リンク検査 | typos / lychee |
 | パッケージ管理 | pnpm（独自の `package.json` / `pnpm-lock.yaml` / `pnpm-workspace.yaml` を持つ） |
 
 ### UI の方針（Chakra UI への移行後）

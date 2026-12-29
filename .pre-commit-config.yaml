@@ -11,6 +11,15 @@ repos:
         args: [--force-exclude]
         stages: [pre-commit, pre-push]
 
+  # 外部への通信が要るので、フックでは動かさず `pnpm links` で手動実行する
+  - repo: https://github.com/lycheeverse/lychee
+    rev: lychee-v0.25.0
+    hooks:
+      - id: lychee
+        args: [--no-progress, --include-fragments, --exclude-loopback]
+        files: \.md$
+        stages: [manual]
+
   - repo: local
     hooks:
       - id: oxlint-fix
