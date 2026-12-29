@@ -21,13 +21,13 @@ pnpm dev        # http://localhost:5173
 | `pnpm build` | 型チェック + 本番ビルド（`dist/`） |
 | `pnpm test` | engine / store の単体テスト |
 | `pnpm typecheck` | 型チェック |
-| `pnpm check` | Oxlint で lint、Oxfmt で format（自動修正） |
+| `pnpm check` | lint と format（自動修正）。TS / JS は Oxlint、CSS は Biome、整形は Oxfmt |
 | `pnpm lint` | lint と format の検査だけ（書き換えない） |
 | `pnpm typos` | 英単語のスペルミスの検査（typos） |
 | `pnpm links` | Markdown のリンク切れの検査（lychee。通信が要る） |
 
-git フック（`.pre-commit-config.yaml`、実行は prek）が、コミット時に typos・Oxlint・Oxfmt、push 時にそれらの全体検査と型チェック・テストを実行する。
-コミット時に自動で直すのは整形だけで、直すとコミットは止まる。差分を確認して `git add` し直す。lint の自動修正は `pnpm check` で行う。
+git フック（`.pre-commit-config.yaml`、実行は prek）が、コミット時に typos・Oxlint・Biome（CSS の lint）・Oxfmt、push 時にそれらの全体検査と型チェック・テストを実行する。
+コミット時に自動修正が入るとコミットは止まるので、差分を確認して `git add` し直す。
 typos と lychee は、初回の実行時に prek が固定したバージョンを取得する。
 フックは `pnpm install` したときにインストールされる。
 

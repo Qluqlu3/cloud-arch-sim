@@ -32,7 +32,7 @@ AWS サービスをボックスとして D&D で配置・接続し、構成図�
 | UI | Chakra UI v3（ボタン・入力欄・タブ・ダイアログ・通知などの基礎部品）＋ CSS Modules（画面の配置・キャンバスのノード） |
 | ルーティング | React Router（hash ルーティング） |
 | テスト | Vitest（判定エンジン・シミュレーターは純粋 TS なので単体テスト中心） |
-| Lint/Format | Oxlint（型を使うルールは oxlint-tsgolint）/ Oxfmt |
+| Lint/Format | Oxlint（型を使うルールは oxlint-tsgolint）/ Oxfmt。Oxlint が対応していない CSS の lint だけ Biome |
 | スペル / リンク検査 | typos / lychee |
 | パッケージ管理 | pnpm（独自の `package.json` / `pnpm-lock.yaml` / `pnpm-workspace.yaml` を持つ） |
 
@@ -52,7 +52,7 @@ AWS サービスをボックスとして D&D で配置・接続し、構成図�
 
 ### リポジトリの設定
 
-- git フックは `.pre-commit-config.yaml`（prek で実行）。コミット時に typos・Oxlint・Oxfmt、push 時に typos・Oxlint・Oxfmt・型チェック・テストを実行する
+- git フックは `.pre-commit-config.yaml`（prek で実行）。コミット時に typos・Oxlint・Biome（CSS）・Oxfmt、push 時にそれらの全体検査と型チェック・テストを実行する
 - localStorage のキーは切り出し前の `aws-arch-sim:` のまま使う（既存の保存データを読めるようにするため）
 - CI は当面作らない
 

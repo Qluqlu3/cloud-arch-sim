@@ -32,19 +32,10 @@ repos:
 
   - repo: local
     hooks:
-      # コミット時も並列に動かす。同時に書き換えるとファイルが壊れるおそれがあるため、
-      # 書き換えるのは oxfmt だけにする。lint の自動修正は `pnpm check` で行う
-      - id: oxlint
-        name: oxlint
+      - id: fix-staged
+        name: oxlint + oxfmt + biome (css)
         language: system
-        entry: node_modules/.bin/oxlint --deny-warnings --no-error-on-unmatched-pattern
-        files: \.(ts|tsx|js|jsx|mjs)$
-        require_serial: true
-        priority: 10
-      - id: oxfmt-write
-        name: oxfmt
-        language: system
-        entry: node_modules/.bin/oxfmt --no-error-on-unmatched-pattern
+        entry: sh scripts/fix-staged.sh
         files: \.(ts|tsx|js|jsx|mjs|json|css|html|ya?ml)$
         require_serial: true
         priority: 10
@@ -62,6 +53,14 @@ repos:
         name: oxfmt (all)
         language: system
         entry: node_modules/.bin/oxfmt --check
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+        priority: 100
+      - id: biome-css-all
+        name: biome (css)
+        language: system
+        entry: node_modules/.bin/biome lint --error-on-warnings .
         pass_filenames: false
         always_run: true
         stages: [pre-push]

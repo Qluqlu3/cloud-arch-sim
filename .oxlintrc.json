@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import", "vitest"],
+  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "vitest"],
   "options": { "typeAware": true },
   "categories": { "correctness": "error" },
   "env": { "builtin": true, "browser": true },
