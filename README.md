@@ -21,9 +21,10 @@ pnpm dev        # http://localhost:5173
 | `pnpm build` | 型チェック + 本番ビルド（`dist/`） |
 | `pnpm test` | engine / store の単体テスト |
 | `pnpm typecheck` | 型チェック |
-| `pnpm check` | biome で lint + format（自動修正） |
+| `pnpm check` | Oxlint で lint、Oxfmt で format（自動修正） |
+| `pnpm lint` | lint と format の検査だけ（書き換えない） |
 
-git フック（`lefthook.yml`）が、コミット時に biome、push 時に biome・型チェック・テストを実行する。
+git フック（`lefthook.yml`）が、コミット時に Oxlint・Oxfmt、push 時に Oxlint・Oxfmt・型チェック・テストを実行する。
 フックは `pnpm install` したときにインストールされる。
 
 ## UI

@@ -119,6 +119,7 @@ export function SecurityGroupPanel() {
     <div className={styles.section}>
       <datalist id='common-ports'>
         {COMMON_PORTS.map((p) => (
+          // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- datalist の候補は value だけでよい
           <option key={p} value={p} />
         ))}
       </datalist>

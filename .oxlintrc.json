@@ -1,0 +1,49 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import", "vitest"],
+  "options": { "typeAware": true },
+  "categories": { "correctness": "error" },
+  "env": { "builtin": true, "browser": true },
+  "ignorePatterns": ["dist", "public/icons"],
+  "rules": {
+    // correctness に含まれないが、Biome の推奨設定で効いていたもの
+    "eqeqeq": ["error", "always", { "null": "ignore" }],
+    "no-var": "error",
+    "prefer-const": "error",
+    "prefer-template": "error",
+    "react/button-has-type": "error",
+    "react/no-array-index-key": "error",
+    "react/rules-of-hooks": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+
+    // React Compiler 向け。このプロジェクトでは使っていない
+    "react/preserve-manual-memoization": "off",
+    "react/refs": "off",
+    "react/set-state-in-effect": "off",
+
+    // SVG の図やキャンバスの D&D では、role やイベントを意図して付けている
+    "jsx-a11y/no-noninteractive-element-interactions": "off",
+    "jsx-a11y/prefer-tag-over-role": "off",
+
+    // サービスの設定値は unknown で持つため、文字列への埋め込みを許す
+    "typescript/restrict-template-expressions": "off",
+    // 'first' | 'second' | string のように、代表的な値を型に書き残す書き方を許す
+    "typescript/no-redundant-type-constituents": "off",
+    // ID は英数字だけなので、文字列の展開で文字が壊れることはない
+    "typescript/no-misused-spread": "off",
+
+    // vitest の expect は、第 2 引数に失敗時のメッセージを取れる
+    "vitest/valid-expect": ["error", { "maxArgs": 2 }],
+    // it.each で、対象があるときだけ検査するテストがある
+    "vitest/expect-expect": "off",
+    "vitest/no-conditional-expect": "off"
+  },
+  "overrides": [
+    {
+      "files": ["scripts/**", "*.config.ts"],
+      "env": { "node": true, "browser": false }
+    }
+  ]
+}

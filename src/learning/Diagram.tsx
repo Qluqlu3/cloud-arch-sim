@@ -119,7 +119,7 @@ function Node({ node }: { node: DiagramNode }) {
         <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={6} className={styles.chip} />
         {ls.map((l, i) => (
           <text
-            // biome-ignore lint/suspicious/noArrayIndexKey: 行の並びは変わらない
+            // oxlint-disable-next-line react/no-array-index-key -- 行の並びは変わらない
             key={i}
             x={x}
             y={y - (ls.length * CHIP_LINE) / 2 + CHIP_LINE * (i + 0.5) + 4}
@@ -144,7 +144,7 @@ function Node({ node }: { node: DiagramNode }) {
       <NodeIcon node={node} />
       {ls.map((l, i) => (
         <text
-          // biome-ignore lint/suspicious/noArrayIndexKey: 行の並びは変わらない
+          // oxlint-disable-next-line react/no-array-index-key -- 行の並びは変わらない
           key={i}
           x={x}
           y={y + ICON / 2 + 17 + i * 14}

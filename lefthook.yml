@@ -1,15 +1,19 @@
 pre-commit:
   jobs:
-    - name: biome
-      glob: "*.{ts,tsx,js,jsx,json,css}"
+    - name: oxlint
+      glob: '*.{ts,tsx,js,jsx,mjs}'
       stage_fixed: true
-      run: pnpm exec biome check --write --error-on-warnings --no-errors-on-unmatched {staged_files}
+      run: pnpm exec oxlint --fix --deny-warnings --no-error-on-unmatched-pattern {staged_files}
+    - name: oxfmt
+      glob: '*.{ts,tsx,js,jsx,mjs,json,css,html,yml,yaml}'
+      stage_fixed: true
+      run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
 
 pre-push:
   parallel: true
   jobs:
-    - name: check
-      run: pnpm exec biome check --error-on-warnings .
+    - name: lint
+      run: pnpm run lint
     - name: typecheck
       run: pnpm run typecheck
     - name: test

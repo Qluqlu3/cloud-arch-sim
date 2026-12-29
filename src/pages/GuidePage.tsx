@@ -23,15 +23,13 @@ type TopicGroup = { label: string; topics: GuideTopic[] };
 const FRAME_GROUP: TopicGroup = { label: 'ネットワーク枠', topics: ['vpc', 'az', 'subnet'] };
 const TOPIC_GROUPS: TopicGroup[] = [
   FRAME_GROUP,
-  ...CATEGORY_ORDER.map(
-    (category): TopicGroup => ({
-      label: CATEGORIES[category].label,
-      topics: [
-        ...SERVICE_KINDS.filter((k) => SERVICES[k].category === category),
-        ...(category === 'security' ? SECURITY_CONCEPTS : []),
-      ],
-    }),
-  ),
+  ...CATEGORY_ORDER.map((category): TopicGroup => ({
+    label: CATEGORIES[category].label,
+    topics: [
+      ...SERVICE_KINDS.filter((k) => SERVICES[k].category === category),
+      ...(category === 'security' ? SECURITY_CONCEPTS : []),
+    ],
+  })),
 ].filter((g) => g.topics.length > 0);
 
 function matchesTopic(topic: GuideTopic, q: string): boolean {

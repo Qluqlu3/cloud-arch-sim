@@ -32,7 +32,7 @@ AWS サービスをボックスとして D&D で配置・接続し、構成図�
 | UI | Chakra UI v3（ボタン・入力欄・タブ・ダイアログ・通知などの基礎部品）＋ CSS Modules（画面の配置・キャンバスのノード） |
 | ルーティング | React Router（hash ルーティング） |
 | テスト | Vitest（判定エンジン・シミュレーターは純粋 TS なので単体テスト中心） |
-| Lint/Format | Biome（dml と同じ設定方針を独自に持つ） |
+| Lint/Format | Oxlint（型を使うルールは oxlint-tsgolint）/ Oxfmt |
 | パッケージ管理 | pnpm（独自の `package.json` / `pnpm-lock.yaml` / `pnpm-workspace.yaml` を持つ） |
 
 ### UI の方針（Chakra UI への移行後）
@@ -51,7 +51,7 @@ AWS サービスをボックスとして D&D で配置・接続し、構成図�
 
 ### リポジトリの設定
 
-- git フックは `lefthook.yml`。コミット時に biome、push 時に biome・型チェック・テストを実行する
+- git フックは `lefthook.yml`。コミット時に Oxlint・Oxfmt、push 時に Oxlint・Oxfmt・型チェック・テストを実行する
 - localStorage のキーは切り出し前の `aws-arch-sim:` のまま使う（既存の保存データを読めるようにするため）
 - CI は当面作らない
 

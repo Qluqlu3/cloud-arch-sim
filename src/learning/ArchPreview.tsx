@@ -20,13 +20,11 @@ type Props = {
 export function ArchPreview({ doc, highlightIds, height = 260, label }: Props) {
   const { nodes, edges } = useMemo(() => {
     const snap = fromDocument(doc);
-    const nodes = snap.nodes.map(
-      (n): AppNode => ({
-        ...n,
-        className: highlightIds?.has(n.id) ? 'is-highlight' : undefined,
-        zIndex: n.type === 'service' && !n.parentId ? TOP_LEVEL_SERVICE_Z : undefined,
-      }),
-    );
+    const nodes = snap.nodes.map((n): AppNode => ({
+      ...n,
+      className: highlightIds?.has(n.id) ? 'is-highlight' : undefined,
+      zIndex: n.type === 'service' && !n.parentId ? TOP_LEVEL_SERVICE_Z : undefined,
+    }));
     return { nodes, edges: withAttachmentEdges(nodes, snap.edges) };
   }, [doc, highlightIds]);
 

@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "singleQuote": true,
+  "jsxSingleQuote": true,
+  "sortPackageJson": false,
+  "sortImports": {
+    "newlinesBetween": false,
+    "groups": [
+      "builtin",
+      "external",
+      ["internal", "parent", "sibling", "index", "style"],
+      "unknown"
+    ]
+  },
+  "overrides": [{ "files": ["**/*.css"], "options": { "singleQuote": false } }],
+  "ignorePatterns": ["dist", "**/*.md", "public/icons", "pnpm-lock.yaml"]
+}
