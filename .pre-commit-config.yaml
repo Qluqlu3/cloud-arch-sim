@@ -9,7 +9,16 @@ repos:
       # 誤検知で書き換わらないよう、報告だけにする（既定は自動修正）
       - id: typos
         args: [--force-exclude]
-        stages: [pre-commit, pre-push]
+        stages: [pre-commit]
+      # 全体の検査では、ファイル名を渡さずに typos 自身に探させるほうがずっと速い
+      - id: typos
+        alias: typos-all
+        name: typos (all)
+        args: [--force-exclude, --hidden, --exclude, .git, .]
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push, manual]
+        priority: 100
 
   # 外部への通信が要るので、フックでは動かさず `pnpm links` で手動実行する
   - repo: https://github.com/lycheeverse/lychee
@@ -25,21 +34,29 @@ repos:
       - id: oxlint-fix
         name: oxlint --fix
         language: system
-        entry: pnpm exec oxlint --fix --deny-warnings --no-error-on-unmatched-pattern
+        entry: node_modules/.bin/oxlint --fix --deny-warnings --no-error-on-unmatched-pattern
         files: \.(ts|tsx|js|jsx|mjs)$
         require_serial: true
       - id: oxfmt-write
         name: oxfmt
         language: system
-        entry: pnpm exec oxfmt --no-error-on-unmatched-pattern
+        entry: node_modules/.bin/oxfmt --no-error-on-unmatched-pattern
         files: \.(ts|tsx|js|jsx|mjs|json|css|html|ya?ml)$
         require_serial: true
 
       # push 前は全体を検査する。priority が同じものは並列に動く
-      - id: lint
-        name: oxlint + oxfmt (all)
+      - id: oxlint-all
+        name: oxlint (all)
         language: system
-        entry: pnpm run lint
+        entry: node_modules/.bin/oxlint --deny-warnings
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+        priority: 100
+      - id: oxfmt-all
+        name: oxfmt (all)
+        language: system
+        entry: node_modules/.bin/oxfmt --check
         pass_filenames: false
         always_run: true
         stages: [pre-push]
