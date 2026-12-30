@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { HashRouter, Route, Routes } from 'react-router';
 import { HomePage } from './pages/HomePage';
+import { NotFound } from './pages/NotFound';
 
 /** 画面ごとに分けて読み込む（キャンバスを使わない画面を軽くする） */
 const SandboxPage = lazy(() =>
@@ -41,6 +42,12 @@ export function App() {
           <Route path='/guide/terms' element={<GuidePage />} />
           <Route path='/guide/compare/:compareId' element={<GuidePage />} />
           <Route path='/guide/:topic' element={<GuidePage />} />
+          <Route
+            path='*'
+            element={
+              <NotFound message='ページが見つかりません。' backTo='/' backLabel='ホームへ' />
+            }
+          />
         </Routes>
       </Suspense>
     </HashRouter>

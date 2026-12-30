@@ -1,4 +1,4 @@
-import { Background, ReactFlow, ReactFlowProvider } from '@xyflow/react';
+import { Background, ConnectionMode, ReactFlow, ReactFlowProvider } from '@xyflow/react';
 import { useMemo } from 'react';
 import { withAttachmentEdges } from '../canvas/attachments';
 import { edgeTypes, nodeTypes, TOP_LEVEL_SERVICE_Z } from '../canvas/Canvas';
@@ -45,6 +45,8 @@ export function ArchPreview({ doc, highlightIds, height = 260, label }: Props) {
           edges={edges}
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
+          // サービスの接続点は全辺 source なので、Loose でないと接続の線が描かれない
+          connectionMode={ConnectionMode.Loose}
           nodesDraggable={false}
           nodesConnectable={false}
           nodesFocusable={false}
